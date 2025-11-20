@@ -13,7 +13,7 @@ public class Bin {
     private String id;
 
     private String type;
-    private float fillLevel;
+    private Float fillLevel;
     private Location location;
     private String status;
     private Date lastUpdate;

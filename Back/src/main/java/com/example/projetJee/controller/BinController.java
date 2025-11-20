@@ -32,7 +32,7 @@ public class BinController {
     }
 
     @PutMapping("/{id}")
-    public Bin updateBin(@RequestBody String id, @RequestBody Bin b) {
+    public Bin updateBin(@PathVariable String id, @RequestBody Bin b) {
         return service.updateBin(id, b);
     }
 
