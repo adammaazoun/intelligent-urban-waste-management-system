@@ -15,7 +15,7 @@ public class Truck {
 
     private Location location;
     private String status;
-    private float capacity;
+    private Float capacity;
     private Date lastUpdate;
     private List<String> employeeIds;
 }

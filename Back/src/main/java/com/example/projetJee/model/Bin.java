@@ -17,5 +17,5 @@ public class Bin {
     private Location location;
     private String status;
     private Date lastUpdate;
-    private boolean needCollection;
+    private Boolean needCollection;
 }

@@ -26,16 +26,26 @@ public class TruckService {
     }
 
     public Truck updateTruck(String id, Truck newData) {
-        Truck t=getTruckById(id);
-        if(t==null)return null;
+        Truck truck = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Truck not found with id: " + id));
 
-        t.setStatus(newData.getStatus());
-        t.setCapacity(newData.getCapacity());
-        t.setLastUpdate(newData.getLastUpdate());
-        t.setLocation(newData.getLocation());
-        t.setEmployeeIds(newData.getEmployeeIds());
+        if (newData.getStatus() != null) {
+            truck.setStatus(newData.getStatus());
+        }
+        if (newData.getCapacity() != null) {
+            truck.setCapacity(newData.getCapacity());
+        }
+        if (newData.getLastUpdate() != null) {
+            truck.setLastUpdate(newData.getLastUpdate());
+        }
+        if (newData.getLocation() != null) {
+            truck.setLocation(newData.getLocation());
+        }
+        if (newData.getEmployeeIds() != null) {
+            truck.setEmployeeIds(newData.getEmployeeIds());
+        }
 
-        return repo.save(t);
+        return repo.save(truck);
     }
 
     public void deleteTruckById(String id) {

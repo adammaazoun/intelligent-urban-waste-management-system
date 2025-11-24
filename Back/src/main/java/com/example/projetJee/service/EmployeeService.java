@@ -26,15 +26,23 @@ public class EmployeeService {
     }
 
     public Employee updateEmployee(String id, Employee newData) {
-        Employee e = getEmployeeById(id);
-        if (e == null) return null;
+        Employee employee = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
 
-        e.setFullName(newData.getFullName());
-        e.setEmail(newData.getEmail());
-        e.setAddress(newData.getAddress());
-        e.setPhone(newData.getPhone());
+        if (newData.getFullName() != null) {
+            employee.setFullName(newData.getFullName());
+        }
+        if (newData.getEmail() != null) {
+            employee.setEmail(newData.getEmail());
+        }
+        if (newData.getAddress() != null) {
+            employee.setAddress(newData.getAddress());
+        }
+        if (newData.getPhone() != null) {
+            employee.setPhone(newData.getPhone());
+        }
 
-        return repo.save(e);
+        return repo.save(employee);
     }
 
     public void deleteEmployee(String id) {

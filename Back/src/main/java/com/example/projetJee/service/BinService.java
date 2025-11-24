@@ -27,25 +27,28 @@ public class BinService {
     }
 
     public Bin updateBin(String id, Bin newData) {
-        Bin b = getBinById(id);
-        if(b == null) return null;
+        Bin bin = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Bin not found with id: " + id));
 
-        // Only update fields if they're not null in the request
-        if(newData.getType() != null) {
-            b.setType(newData.getType());
+        if (newData.getType() != null) {
+            bin.setType(newData.getType());
         }
-        if(newData.getFillLevel() != null) {  // Assuming Integer wrapper
-            b.setFillLevel(newData.getFillLevel());
+        if (newData.getFillLevel() != null) {
+            bin.setFillLevel(newData.getFillLevel());
         }
-        if(newData.getLocation() != null) {
-            b.setLocation(newData.getLocation());
+        if (newData.getLocation() != null) {
+            bin.setLocation(newData.getLocation());
         }
-        if(newData.getLastUpdate() != null) {
-            b.setLastUpdate(newData.getLastUpdate());
+        if (newData.getLastUpdate() != null) {
+            bin.setLastUpdate(newData.getLastUpdate());
         }
-        b.setNeedCollection(newData.isNeedCollection());
-
-        return repo.save(b);
+        if (newData.getStatus() != null) {
+            bin.setStatus(newData.getStatus());
+        }
+        if (newData.getNeedCollection() != null) {
+            bin.setNeedCollection(newData.getNeedCollection());
+        }
+        return repo.save(bin);
     }
 
     public void deleteBinById(String id) {

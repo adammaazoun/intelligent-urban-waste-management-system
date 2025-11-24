@@ -26,16 +26,26 @@ public class MissionService {
     }
 
     public Mission updateMission(String id, Mission newData) {
-        Mission m = getMissionById(id);
-        if(m == null) return null;
+        Mission mission = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Mission not found with id: " + id));
 
-        m.setTruckId(newData.getTruckId());
-        m.setEmployeeId(newData.getEmployeeId());
-        m.setDate(newData.getDate());
-        m.setStatus(newData.getStatus());
-        m.setBinIds(newData.getBinIds());
+        if (newData.getTruckId() != null) {
+            mission.setTruckId(newData.getTruckId());
+        }
+        if (newData.getEmployeeId() != null) {
+            mission.setEmployeeId(newData.getEmployeeId());
+        }
+        if (newData.getDate() != null) {
+            mission.setDate(newData.getDate());
+        }
+        if (newData.getStatus() != null) {
+            mission.setStatus(newData.getStatus());
+        }
+        if (newData.getBinIds() != null) {
+            mission.setBinIds(newData.getBinIds());
+        }
 
-        return repo.save(m);
+        return repo.save(mission);
     }
 
     public void deleteMission(String id) {
