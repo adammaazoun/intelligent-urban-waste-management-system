@@ -10,9 +10,10 @@ import java.util.List;
 @Service
 public class BinService {
     private final BinRepository repo;
-    private  MissionService missionService;
-    public BinService(BinRepository repo) {
+    private  final MissionService missionService;
+    public BinService(BinRepository repo , MissionService missionService) {
         this.repo = repo;
+        this.missionService = missionService;
     }
 
     public Bin createBin(Bin b) {

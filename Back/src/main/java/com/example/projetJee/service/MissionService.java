@@ -14,10 +14,12 @@ import java.util.List;
 @Service
 public class MissionService {
     private final MissionRepository repo;
-    private  TruckRepository truckRepository;
-    private  OSRMService osrmService;
-    public MissionService(MissionRepository repo) {
+    private  final TruckRepository truckRepository;
+    private  final OSRMService osrmService;
+    public MissionService(MissionRepository repo, TruckRepository truckRepository, OSRMService osrmService) {
         this.repo = repo;
+        this.osrmService=osrmService;
+        this.truckRepository = truckRepository;
     }
 
     public Mission createMission(Mission m) {
@@ -85,7 +87,7 @@ public class MissionService {
 
         System.out.println("OSRM route: " + routeJson);
 
-        // 4. Create the mission
+        // Create the mission
         Mission mission = new Mission();
         mission.setTruckId(nearestTruck.getId());
         mission.setEmployeeId(nearestTruck.getEmployeeIds().isEmpty() ? null :
@@ -96,7 +98,7 @@ public class MissionService {
 
         Mission saved = repo.save(mission);
 
-        // 5. Mark truck as busy
+        // Mark truck as busy
         nearestTruck.setStatus("BUSY");
         truckRepository.save(nearestTruck);
 
