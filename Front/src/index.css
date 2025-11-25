@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: monospace, sans-serif;
+}
+
+:root {
+  --primary-cl: #163c45;
+  --main-bg: #34495E;
+  --hover-main: #2C3E50;
+}
+
+.bar {
+  color: white;
+  background-color: var(--main-bg);
+  /* background-color: #606C76; */
+  border-radius: 12px;
+  position: absolute;
+  left: 1rem;
+  @media (max-width: 768px) {
+    left: 0.5rem;
+  }
+  top: 1rem;
+  z-index: 999;
+}
