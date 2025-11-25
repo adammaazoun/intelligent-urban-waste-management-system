@@ -1,6 +1,7 @@
 package com.example.projetJee.service;
 
 import com.example.projetJee.model.Bin;
+import com.example.projetJee.service.MissionService;
 import com.example.projetJee.repository.BinRepository;
 import org.springframework.stereotype.Service;
 
@@ -9,7 +10,7 @@ import java.util.List;
 @Service
 public class BinService {
     private final BinRepository repo;
-
+    private  MissionService missionService;
     public BinService(BinRepository repo) {
         this.repo = repo;
     }
@@ -35,7 +36,13 @@ public class BinService {
         }
         if (newData.getFillLevel() != null) {
             bin.setFillLevel(newData.getFillLevel());
+            if (newData.getFillLevel() >= 90) {
+                bin.setFillLevel(newData.getFillLevel());
+            }
+            missionService.createMissionForBin(bin);
+
         }
+
         if (newData.getLocation() != null) {
             bin.setLocation(newData.getLocation());
         }
