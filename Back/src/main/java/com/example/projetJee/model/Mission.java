@@ -19,4 +19,5 @@ public class Mission {
 
     private LocalDateTime date;
     private String status;
+    private String routeJson;
 }
