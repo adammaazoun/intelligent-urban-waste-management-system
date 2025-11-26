@@ -4,31 +4,31 @@ import useStorage from '../hooks/useStorage';
 
 interface SidebarProps {
   isExpanded: boolean;
-  onExpnad: React.Dispatch<React.SetStateAction<boolean>>;
+  onExpnad: () => void;
   width: string;
-  navBarHeight: string;
+  smallDevice?: boolean;
 }
 
-export default function Sidebar({ isExpanded = false, onExpnad, width = 'w-20', navBarHeight }: SidebarProps) {
-  const { storageValue, setToStorage } = useStorage('activeLink', "");
+export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevice }: SidebarProps) {
   const links = [
     { id: 'All', icon: FlagTriangleRight, label: 'All' },
     { id: 'Bins', icon: Trash, label: 'Bins' },
     { id: 'Trucks', icon: Truck, label: 'Trucks' },
     { id: 'Missions', icon: Crosshair, label: 'Missions' },
   ];
+  const { storageValue, setToStorage } = useStorage('activeLink', "");
 
   function clickLinkHandler(val: string) {
     setToStorage('activeLink', val);
   }
 
   return (
-    <div
-      style={{ top: `calc(${navBarHeight} + 2em)`, height: `calc(100vh - ${navBarHeight} - 2em - 1em)` }}
-      className={`bar transition-[width] duration-300 pb-4 ease-in-out overflow-hidden shadow-md mb-2 ${width}`}
-    >
-      {/* Navigation Links */}
-      <nav className="flex flex-col items-center justify-between h-full">
+    <nav className={`relative bg-[var(--main-bg)] shadow-[0_0_2px_black] z-999 ${width} flex rounded-xl flex-col pb-4 justify-between gap-8 h-full transition-[width] duration-300`}>
+        {/* logo */}
+        <a className='px-1 ' href="/">
+          <img className='h-14 w-14' src="./logo.png" alt="" />
+        </a>
+        {/* filters */}
         <div className='flex flex-col items-center w-full'>
           {links.map((link) => {
             const Icon = link.icon;
@@ -40,9 +40,9 @@ export default function Sidebar({ isExpanded = false, onExpnad, width = 'w-20', 
                 onClick={() => clickLinkHandler(link.id)}
                 className={`
                   w-full h-8 cursor-pointer flex flex-1 ${!isExpanded ? "aspect-square" : "px-4 py-2"} items-center gap-3
-                  text-xl transition-colors duration-200 hover:bg-[var(--hover-main)] transition-200 whitespace-nowrap
+                  text-xl transition-colors duration-200 hover:bg-[var(--hover-main)] whitespace-nowrap
                   ${isActive ? 'bg-[var(--hover-main)] border-l-2 border-[#ffaf6a]' : ''}
-                  ${!isExpanded ? 'justify-center px-2' : ' border-l-0'}
+                  ${!isExpanded ? 'justify-center px-2' : 'border-l-0'}
                 `}
                 title={!isExpanded ? link.label : undefined}
               >
@@ -52,13 +52,15 @@ export default function Sidebar({ isExpanded = false, onExpnad, width = 'w-20', 
             );
           })}
         </div>
+        {/* footer */}
         <div 
           className='flex justify-center items-end flex-1 expand-container cursor-e-resize w-full'
           onClick={onExpnad}
         >
-          {isExpanded ? <ChevronLeft color={"#fff"} size={20} /> : <ChevronRight size={20} color={"#eee"} />}
+          {!smallDevice && 
+            (isExpanded ? <ChevronLeft color={"#fff"} size={20} /> : <ChevronRight size={20} color={"#eee"} />)
+          }
         </div>
       </nav>
-    </div>
   );
 }

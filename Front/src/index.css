@@ -4,7 +4,7 @@ body {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: monospace, sans-serif;
+  font-family: cursive, monospace, sans-serif;
 }
 
 :root {
@@ -15,8 +15,6 @@ body {
 
 .bar {
   color: white;
-  background-color: var(--main-bg);
-  /* background-color: #606C76; */
   border-radius: 12px;
   position: absolute;
   left: 1rem;
