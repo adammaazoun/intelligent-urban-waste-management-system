@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.Date;
+import java.time.Instant;
 
 @Document(collection="bins")
 @Data
@@ -16,6 +16,6 @@ public class Bin {
     private Float fillLevel;
     private Location location;
     private String status;
-    private Date lastUpdate;
+    private Instant lastUpdate;
     private Boolean needCollection;
 }

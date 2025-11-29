@@ -4,7 +4,7 @@ import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 @Document(collection = "trucks")
@@ -16,6 +16,6 @@ public class Truck {
     private Location location;
     private String status;
     private Float capacity;
-    private Date lastUpdate;
+    private Instant lastUpdate;
     private List<String> employeeIds;
 }
