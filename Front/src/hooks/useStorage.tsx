@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 
 const useStorage = (key: string, val: string) => {
     const [storageValue, setStorageValue] = useState(() => {
@@ -6,7 +6,8 @@ const useStorage = (key: string, val: string) => {
         return storedValue !== null ? storedValue : val;
     });
 
-    function setToStorage(key: string, value: string) {
+    function setToStorage(key: string, value: string) {        
+        console.log("rendered");
         localStorage.setItem(key, value);
         setStorageValue(value);
     }

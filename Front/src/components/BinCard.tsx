@@ -1,23 +1,27 @@
-import React from 'react';
 import { Trash2, Waypoints, Droplets, AlertCircle } from 'lucide-react';
 import { getBinTypeColor, getLevelColor, getStatusColor } from '../utils/styleValues';
+import type { Bin } from '../types/Bin';
 
-const BinCard = () => {
-    // TODO: delete this obj
-    const bin = {
-        id: 'B0006',
-        type: 'glass',
-        fillLevel: 20,
-        status: 'normal',
-        location: '123 Main St, Downtown'
-    };
+interface BinCardProps {
+    bin: Bin;
+}
+
+const BinCard = ({ bin }: BinCardProps) => {
+    // TODO: delete this obj and make API call to get bin data by ID stored in localstorage with selectedItemId
+    // const bin = {
+    //     id: 'B0006',
+    //     type: 'glass',
+    //     fillLevel: 20,
+    //     status: 'normal',
+    //     location: '123 Main St, Downtown'
+    // };
 
     return (
         <>
             {/* Header */}
             <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                    <div className="bg-gradient-to-br from-emerald-400 to-emerald-600 p-3 rounded-xl shadow-md">
+                    <div className="bg-linear-to-br from-emerald-400 to-emerald-600 p-3 rounded-xl shadow-md">
                         <Trash2 className="w-6 h-6 text-white" />
                     </div>
                     <div>
@@ -64,8 +68,8 @@ const BinCard = () => {
 
             {/* Alert */}
             {bin.fillLevel >= 80 && (
-                <div className="mt-4 flex items-center gap-2 bg-gradient-to-r from-red-50 to-orange-50 p-3 rounded-xl border border-red-200">
-                    <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <div className="mt-4 flex items-center gap-2 bg-linear-to-r from-red-50 to-orange-50 p-3 rounded-xl border border-red-200">
+                    <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
                     <span className="text-sm text-red-700 font-medium">Needs collection soon</span>
                 </div>
             )}

@@ -1,25 +1,26 @@
-import React from 'react';
 import { FlagTriangleRight, Trash, Truck, Crosshair, ChevronLeft, ChevronRight } from 'lucide-react';
-import useStorage from '../hooks/useStorage';
 
 interface SidebarProps {
   isExpanded: boolean;
   onExpnad: () => void;
   width: string;
   smallDevice?: boolean;
+  selectedItem?: string;
+  setToStorage: (a: string, b: string) => void;
+  setItemIdToStorage: (a: string, b: string) => void;
 }
 
-export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevice }: SidebarProps) {
+export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevice, selectedItem, setToStorage, setItemIdToStorage }: SidebarProps) {
   const links = [
     { id: 'All', icon: FlagTriangleRight, label: 'All' },
     { id: 'Bins', icon: Trash, label: 'Bins' },
     { id: 'Trucks', icon: Truck, label: 'Trucks' },
     { id: 'Missions', icon: Crosshair, label: 'Missions' },
   ];
-  const { storageValue, setToStorage } = useStorage('activeLink', "");
 
   function clickLinkHandler(val: string) {
     setToStorage('activeLink', val);
+    setItemIdToStorage('selectedItemId', '');
   }
 
   return (
@@ -32,21 +33,21 @@ export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevi
         <div className='flex flex-col items-center w-full'>
           {links.map((link) => {
             const Icon = link.icon;
-            const isActive = storageValue === link.id;
+            const isActive = selectedItem === link.id;
 
             return (
               <button
                 key={link.id}
                 onClick={() => clickLinkHandler(link.id)}
                 className={`
-                  w-full h-8 cursor-pointer flex flex-1 ${!isExpanded ? "aspect-square" : "px-4 py-2"} items-center gap-3
+                  w-full cursor-pointer flex flex-1 ${!isExpanded ? "aspect-square" : "px-4 py-2"} items-center gap-3
                   text-xl transition-colors duration-200 hover:bg-[var(--hover-main)] whitespace-nowrap
                   ${isActive ? 'bg-[var(--hover-main)] border-l-2 border-[#ffaf6a]' : ''}
                   ${!isExpanded ? 'justify-center px-2' : 'border-l-0'}
                 `}
                 title={!isExpanded ? link.label : undefined}
               >
-                <Icon size={20} color={"white"} />
+                <Icon size={19} color={"white"} />
                 {isExpanded && <span className="font-medium">{link.label}</span>}
               </button>
             );

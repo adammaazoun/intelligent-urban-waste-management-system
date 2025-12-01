@@ -1,15 +1,22 @@
-import { AlertCircle, Truck, Users, Gauge } from 'lucide-react';
+import { AlertCircle, Truck as TruckIcon, Users, Gauge } from 'lucide-react';
 import { getTruckStatusColor, getLevelColor } from '../utils/styleValues';
+import type { Truck } from '../types/Truck';
 
-const TruckCard = () => {
+interface BinCardProps {
+    truck: Truck;
+}
 
-    // TODO: delete this obj
-    const truck = {
-        id: 'T0001',
-        status: 'maintenance',
-        capacity: 75,
-        team: 'Team Alpha'
-    };
+const TruckCard = ({ truck }: BinCardProps) => {
+
+    // // TODO: delete this obj and make API call to get truck data by ID stored in localstorage with selectedItemId
+    // const truck = {
+    //     id: 'T0001',
+    //     status: 'maintenance',
+    //     capacity: 75,
+    //     team: 'Team Alpha'
+    // };
+
+    console.log("Truck data in TruckCard:", truck);
 
     return (
         <>
@@ -17,7 +24,7 @@ const TruckCard = () => {
             <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
                     <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-3 rounded-xl shadow-md">
-                        <Truck className="w-6 h-6 text-white" />
+                        <TruckIcon className="w-6 h-6 text-white" />
                     </div>
                     <div>
                         <h3 className="font-bold text-gray-800 text-xl">{truck.id}</h3>
