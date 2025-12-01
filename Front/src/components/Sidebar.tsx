@@ -27,7 +27,7 @@ export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevi
     <nav className={`relative bg-[var(--main-bg)] shadow-[0_0_2px_black] z-999 ${width} flex rounded-xl flex-col pb-4 justify-between gap-8 h-full transition-[width] duration-300`}>
         {/* logo */}
         <a className='px-1 ' href="/">
-          <img className='h-14 w-14' src="./logo.png" alt="" />
+          <img className='h-14 w-14' src="./logoSmartBins.png" alt="" />
         </a>
         {/* filters */}
         <div className='flex flex-col items-center w-full'>
