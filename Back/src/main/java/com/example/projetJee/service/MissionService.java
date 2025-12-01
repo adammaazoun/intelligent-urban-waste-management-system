@@ -85,9 +85,8 @@ public class MissionService {
                 bin.getLocation().getLatitude()
         );
 
-        System.out.println("OSRM route: " + routeJson);
 
-        // Create the mission
+        // gitCreate the mission
         Mission mission = new Mission();
         mission.setTruckId(nearestTruck.getId());
         mission.setEmployeeId(nearestTruck.getEmployeeIds().isEmpty() ? null :
@@ -95,7 +94,7 @@ public class MissionService {
         mission.setBinIds(List.of(bin.getId()));
         mission.setDate(LocalDateTime.now());
         mission.setStatus("PENDING");
-
+        mission.setRouteJson(routeJson);
         Mission saved = repo.save(mission);
 
         // Mark truck as busy
