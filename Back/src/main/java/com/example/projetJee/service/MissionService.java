@@ -4,22 +4,30 @@ import com.example.projetJee.model.*;
 import com.example.projetJee.model.Mission;
 import com.example.projetJee.repository.MissionRepository;
 import com.example.projetJee.repository.TruckRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.catalina.Store;
 import org.springframework.stereotype.Service;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+
 
 @Service
 public class MissionService {
+    String fastApiUrl = "http://localhost:8000/mission";
     private final MissionRepository repo;
-    private  final TruckRepository truckRepository;
-    private  final OSRMService osrmService;
-    public MissionService(MissionRepository repo, TruckRepository truckRepository, OSRMService osrmService) {
+
+    public MissionService(MissionRepository repo) {
         this.repo = repo;
-        this.osrmService=osrmService;
-        this.truckRepository = truckRepository;
     }
 
     public Mission createMission(Mission m) {
@@ -61,64 +69,12 @@ public class MissionService {
         repo.deleteById(id);
     }
 
-    public Mission createMissionForBin(Bin bin) {
-
-        // Find available trucks
-
-        List<Truck> availableTrucks = truckRepository.findByStatus("AVAILABLE");
-
-        if (availableTrucks.isEmpty()) {
-            throw new RuntimeException("No available trucks!");
-        }
-
-        // Find nearest truck using the smallest distance
-        Truck nearestTruck = availableTrucks.stream()
-                .min(Comparator.comparing(truck ->
-                        distance(truck.getLocation(), bin.getLocation())))
-                .orElseThrow();
-
-        // Request OSRM route
-        String routeJson = osrmService.getRoute(
-                nearestTruck.getLocation().getLongitude(),
-                nearestTruck.getLocation().getLatitude(),
-                bin.getLocation().getLongitude(),
-                bin.getLocation().getLatitude()
-        );
-
-
-        // gitCreate the mission
-        Mission mission = new Mission();
-        mission.setTruckId(nearestTruck.getId());
-        mission.setEmployeeId(nearestTruck.getEmployeeIds().isEmpty() ? null :
-                nearestTruck.getEmployeeIds().get(0));
-        mission.setBinIds(List.of(bin.getId()));
-        mission.setDate(LocalDateTime.now());
-        mission.setStatus("PENDING");
-        mission.setRouteJson(routeJson);
-        Mission saved = repo.save(mission);
-
-        // Mark truck as busy
-        nearestTruck.setStatus("BUSY");
-        truckRepository.save(nearestTruck);
-
-        return saved;
+    public List<Mission> getMissionsByTruckId(String truckId) {
+        return repo.findByTruckId(truckId);
     }
 
-    //Distance Function (Haversine)  https://en.wikipedia.org/wiki/Haversine_formula
-
-    private double distance(Location a, Location b) {
-        double R = 6371; // km
-
-        double dLat = Math.toRadians(b.getLatitude() - a.getLatitude());
-        double dLon = Math.toRadians(b.getLongitude() - a.getLongitude());
-        double lat1 = Math.toRadians(a.getLatitude());
-        double lat2 = Math.toRadians(b.getLatitude());
-
-        double h = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(lat1) * Math.cos(lat2)
-                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
-        return 2 * R * Math.asin(Math.sqrt(h));
+    public List<Mission> getMissionsByStatus(String status) {
+        return repo.findByStatus(status);
     }
+
 }
-
