@@ -15,17 +15,15 @@ public class MissionCreationService {
 
     private final MissionRepository missionRepository;
     private final TruckRepository truckRepository;
-    private final OSRMService osrmService;
+
     private final MissionExecutionService missionExecutionService;
 
     public MissionCreationService(
             MissionRepository missionRepository,
             TruckRepository truckRepository,
-            OSRMService osrmService,
             MissionExecutionService missionExecutionService) {
         this.missionRepository = missionRepository;
         this.truckRepository = truckRepository;
-        this.osrmService = osrmService;
         this.missionExecutionService = missionExecutionService;
     }
 
@@ -47,13 +45,6 @@ public class MissionCreationService {
                         calculateDistance(truck.getLocation(), bin.getLocation())))
                 .orElseThrow(() -> new RuntimeException("Could not find nearest truck"));
 
-        // Get route from OSRM
-        String routeJson = osrmService.getRoute(
-                nearestTruck.getLocation().getLongitude(),
-                nearestTruck.getLocation().getLatitude(),
-                bin.getLocation().getLongitude(),
-                bin.getLocation().getLatitude()
-        );
 
         // Create the mission
         Mission mission = new Mission();
@@ -63,7 +54,7 @@ public class MissionCreationService {
         mission.setBinIds(List.of(bin.getId()));
         mission.setDate(LocalDateTime.now());
         mission.setStatus("QUEUED");
-        mission.setRouteJson(routeJson);
+        mission.setRouteJson("");
 
         // Save mission (no need to update truck)
         Mission savedMission = missionRepository.save(mission);

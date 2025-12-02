@@ -1,7 +1,9 @@
 package com.example.projetJee.service;
 
+import com.example.projetJee.model.Bin;
 import com.example.projetJee.model.Mission;
 import com.example.projetJee.model.Truck;
+import com.example.projetJee.repository.BinRepository;
 import com.example.projetJee.repository.MissionRepository;
 import com.example.projetJee.repository.TruckRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -22,23 +24,29 @@ public class MissionExecutionService {
     @Value("${fastapi.url:http://localhost:8000/mission}")
     private String fastApiUrl;
 
+    private final OSRMService osrmService;
     private final MissionRepository missionRepository;
     private final TruckRepository truckRepository;
+    private final BinRepository binRepository;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
     public MissionExecutionService(
+            OSRMService osrmService,
             MissionRepository missionRepository,
-            TruckRepository truckRepository) {
+            TruckRepository truckRepository,
+            BinRepository binRepository) {
+        this.osrmService = osrmService;
         this.missionRepository = missionRepository;
         this.truckRepository = truckRepository;
+        this.binRepository = binRepository;
         this.httpClient = HttpClient.newHttpClient();
         this.objectMapper = new ObjectMapper();
     }
 
     /**
      * Process the next queued mission for a truck
-     * Queries missions from database instead of using a queue in Truck
+     * Generates route at execution time based on current truck location
      */
     public void processNextMission(String truckId) {
         Truck truck = truckRepository.findById(truckId)
@@ -54,19 +62,39 @@ public class MissionExecutionService {
         }
 
         // Get the oldest queued mission for this truck
-        Optional<Object> nextMission = missionRepository.findFirstByTruckIdAndStatusOrderByDateAsc(
+        Optional<Object> nextMissionOpt = missionRepository.findFirstByTruckIdAndStatusOrderByDateAsc(
                 truckId, "QUEUED");
 
-        if (nextMission.isEmpty()) {
+        if (nextMissionOpt.isEmpty()) {
             System.out.println("No queued missions for truck: " + truckId);
             truck.setStatus("AVAILABLE");
             truckRepository.save(truck);
             return;
         }
 
-        Mission mission = (Mission) nextMission.get();
+        Mission mission = (Mission) nextMissionOpt.get();
 
         try {
+            // Get the bin location
+            if (mission.getBinIds() == null || mission.getBinIds().isEmpty()) {
+                throw new RuntimeException("Mission has no bins assigned");
+            }
+
+            String binId = mission.getBinIds().get(0);
+            Bin bin = binRepository.findById(binId)
+                    .orElseThrow(() -> new RuntimeException("Bin not found: " + binId));
+
+            // Generate route based on CURRENT truck location (critical!)
+            String routeJson = osrmService.getRoute(
+                    truck.getLocation().getLongitude(),
+                    truck.getLocation().getLatitude(),
+                    bin.getLocation().getLongitude(),
+                    bin.getLocation().getLatitude()
+            );
+
+            // Update mission with the new route
+            mission.setRouteJson(routeJson);
+
             // Send mission to ROS robot
             sendMissionToRobot(mission);
 
@@ -82,11 +110,12 @@ public class MissionExecutionService {
 
         } catch (Exception e) {
             System.err.println("Failed to send mission to robot: " + e.getMessage());
+            e.printStackTrace();
+
             mission.setStatus("FAILED");
             missionRepository.save(mission);
 
-            // Try next mission in queue
-            processNextMission(truckId);
+
         }
     }
 
@@ -101,8 +130,8 @@ public class MissionExecutionService {
                 .orElseThrow(() -> new RuntimeException("Truck not found: " + mission.getTruckId()));
 
         // Update mission
-        mission.setStatus("COMPLETED");
-        missionRepository.save(mission);
+        truck.setStatus("AVAILABLE");
+        truckRepository.save(truck);
 
         System.out.println("Mission " + missionId + " completed");
 
