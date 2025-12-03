@@ -20,7 +20,6 @@ public class DepotService {
     }
 
     public Depot createDepot(Depot depot) {
-        depot.setCreatedAt(new Date());
         depot.setLastUpdate(new Date());
         if (depot.getStatus() == null) {
             depot.setStatus("ACTIVE");
@@ -56,15 +55,7 @@ public class DepotService {
         if (newData.getStatus() != null) {
             depot.setStatus(newData.getStatus());
         }
-        if (newData.getAddress() != null) {
-            depot.setAddress(newData.getAddress());
-        }
-        if (newData.getContactPhone() != null) {
-            depot.setContactPhone(newData.getContactPhone());
-        }
-        if (newData.getOperatingHours() != null) {
-            depot.setOperatingHours(newData.getOperatingHours());
-        }
+
 
         depot.setLastUpdate(new Date());
         return depotRepository.save(depot);

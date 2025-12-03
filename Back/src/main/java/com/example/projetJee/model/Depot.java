@@ -16,11 +16,5 @@ public class Depot {
     private Location location;
     private Integer capacity; // Maximum number of trucks
     private String status; // ACTIVE, INACTIVE, MAINTENANCE
-    private Date createdAt;
     private Date lastUpdate;
-
-    // Optional: Additional depot information
-    private String address;
-    private String contactPhone;
-    private String operatingHours;
 }
