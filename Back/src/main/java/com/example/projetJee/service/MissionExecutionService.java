@@ -1,9 +1,11 @@
 package com.example.projetJee.service;
 
 import com.example.projetJee.model.Bin;
+import com.example.projetJee.model.Depot;
 import com.example.projetJee.model.Mission;
 import com.example.projetJee.model.Truck;
 import com.example.projetJee.repository.BinRepository;
+import com.example.projetJee.repository.DepotRepository;
 import com.example.projetJee.repository.MissionRepository;
 import com.example.projetJee.repository.TruckRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -28,6 +30,7 @@ public class MissionExecutionService {
     private final MissionRepository missionRepository;
     private final TruckRepository truckRepository;
     private final BinRepository binRepository;
+    private final DepotRepository depotRepository;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
@@ -35,18 +38,20 @@ public class MissionExecutionService {
             OSRMService osrmService,
             MissionRepository missionRepository,
             TruckRepository truckRepository,
-            BinRepository binRepository) {
+            BinRepository binRepository,
+            DepotRepository depotRepository) {
         this.osrmService = osrmService;
         this.missionRepository = missionRepository;
         this.truckRepository = truckRepository;
         this.binRepository = binRepository;
+        this.depotRepository = depotRepository;
         this.httpClient = HttpClient.newHttpClient();
         this.objectMapper = new ObjectMapper();
     }
 
     /**
      * Process the next queued mission for a truck
-     * Generates route at execution time based on current truck location
+     * Handles both bin collection missions and depot return missions
      */
     public void processNextMission(String truckId) {
         Truck truck = truckRepository.findById(truckId)
@@ -57,7 +62,7 @@ public class MissionExecutionService {
                 truckId, "IN_PROGRESS");
 
         if (currentMission.isPresent()) {
-            System.out.println("Truck " + truckId + " is already busy with mission: " + currentMission.get().getClass());
+            System.out.println("Truck " + truckId + " is already busy with mission");
             return;
         }
 
@@ -75,52 +80,100 @@ public class MissionExecutionService {
         Mission mission = (Mission) nextMissionOpt.get();
 
         try {
-            // Get the bin location
-            if (mission.getBinIds() == null || mission.getBinIds().isEmpty()) {
-                throw new RuntimeException("Mission has no bins assigned");
+            // Check if this is a depot return mission (no bins)
+            boolean isDepotReturn = mission.getBinIds() == null || mission.getBinIds().isEmpty();
+
+            if (isDepotReturn) {
+                processDepotReturnMission(truck, mission);
+            } else {
+                processBinCollectionMission(truck, mission);
             }
 
-            String binId = mission.getBinIds().get(0);
-            Bin bin = binRepository.findById(binId)
-                    .orElseThrow(() -> new RuntimeException("Bin not found: " + binId));
-
-            // Generate route based on CURRENT truck location (critical!)
-            String routeJson = osrmService.getRoute(
-                    truck.getLocation().getLongitude(),
-                    truck.getLocation().getLatitude(),
-                    bin.getLocation().getLongitude(),
-                    bin.getLocation().getLatitude()
-            );
-
-            // Update mission with the new route
-            mission.setRouteJson(routeJson);
-
-            // Send mission to ROS robot
-            sendMissionToRobot(mission);
-
-            // Update mission status
-            mission.setStatus("IN_PROGRESS");
-            missionRepository.save(mission);
-
-            // Update truck status
-            truck.setStatus("BUSY");
-            truckRepository.save(truck);
-
-            System.out.println("Mission " + mission.getId() + " sent to truck " + truckId);
-
         } catch (Exception e) {
-            System.err.println("Failed to send mission to robot: " + e.getMessage());
+            System.err.println("Failed to process mission: " + e.getMessage());
             e.printStackTrace();
 
             mission.setStatus("FAILED");
             missionRepository.save(mission);
-
-
         }
     }
 
     /**
+     * Process a bin collection mission
+     */
+    private void processBinCollectionMission(Truck truck, Mission mission) throws Exception {
+        if (mission.getBinIds() == null || mission.getBinIds().isEmpty()) {
+            throw new RuntimeException("Mission has no bins assigned");
+        }
+
+        String binId = mission.getBinIds().get(0);
+        Bin bin = binRepository.findById(binId)
+                .orElseThrow(() -> new RuntimeException("Bin not found: " + binId));
+
+        // Generate route based on CURRENT truck location
+        String routeJson = osrmService.getRoute(
+                truck.getLocation().getLongitude(),
+                truck.getLocation().getLatitude(),
+                bin.getLocation().getLongitude(),
+                bin.getLocation().getLatitude()
+        );
+
+        // Update mission with the new route
+        mission.setRouteJson(routeJson);
+
+        // Send mission to ROS robot
+        sendMissionToRobot(mission);
+
+        // Update mission status
+        mission.setStatus("IN_PROGRESS");
+        missionRepository.save(mission);
+
+        // Update truck status
+        truck.setStatus("BUSY");
+        truckRepository.save(truck);
+
+        System.out.println("Bin collection mission " + mission.getId() + " sent to truck " + truck.getId());
+    }
+
+    /**
+     * Process a depot return mission
+     */
+    private void processDepotReturnMission(Truck truck, Mission mission) throws Exception {
+        if (truck.getDepotId() == null) {
+            throw new RuntimeException("Truck has no depot assigned");
+        }
+
+        Depot depot = depotRepository.findById(truck.getDepotId())
+                .orElseThrow(() -> new RuntimeException("Depot not found: " + truck.getDepotId()));
+
+        // Generate route from current location back to depot
+        String routeJson = osrmService.getRoute(
+                truck.getLocation().getLongitude(),
+                truck.getLocation().getLatitude(),
+                depot.getLocation().getLongitude(),
+                depot.getLocation().getLatitude()
+        );
+
+        // Update mission with the route
+        mission.setRouteJson(routeJson);
+
+        // Send mission to ROS robot
+        sendMissionToRobot(mission);
+
+        // Update mission status
+        mission.setStatus("IN_PROGRESS");
+        missionRepository.save(mission);
+
+        // Update truck status
+        truck.setStatus("RETURNING_TO_DEPOT");
+        truckRepository.save(truck);
+
+        System.out.println("Depot return mission " + mission.getId() + " sent to truck " + truck.getId());
+    }
+
+    /**
      * Mark mission as completed and process next mission
+     * If no more missions, create a depot return mission
      */
     public void completeMission(String missionId) {
         Mission mission = missionRepository.findById(missionId)
@@ -129,13 +182,80 @@ public class MissionExecutionService {
         Truck truck = truckRepository.findById(mission.getTruckId())
                 .orElseThrow(() -> new RuntimeException("Truck not found: " + mission.getTruckId()));
 
-        // Update mission
-        truck.setStatus("AVAILABLE");
-        truckRepository.save(truck);
+        // Update mission status
+        mission.setStatus("COMPLETED");
+        missionRepository.save(mission);
 
-        System.out.println("Mission " + missionId + " completed");
+        // Check if this was a depot return mission
+        boolean wasDepotReturn = mission.getBinIds() == null || mission.getBinIds().isEmpty();
 
-        // Process next mission in queue
+        if (wasDepotReturn) {
+            // Truck is now at depot and available
+            // Fetch depot and update truck location
+            if (truck.getDepotId() != null) {
+                Depot depot = depotRepository.findById(truck.getDepotId()).orElse(null);
+                if (depot != null) {
+                    truck.setLocation(depot.getLocation()); // Update location to depot
+                }
+            }
+            truck.setStatus("AVAILABLE");
+            truckRepository.save(truck);
+            System.out.println("Truck " + truck.getId() + " has returned to depot and is available");
+        } else {
+            // Regular mission completed - check for next mission
+            truck.setStatus("AVAILABLE");
+            truckRepository.save(truck);
+            System.out.println("Mission " + missionId + " completed");
+
+            // Check if there are more missions queued
+            List<Mission> remainingMissions = missionRepository
+                    .findByTruckIdAndStatusOrderByDateAsc(truck.getId(), "QUEUED");
+
+            if (remainingMissions.isEmpty()) {
+                // No more missions - create depot return mission
+                createAndQueueDepotReturn(truck);
+            } else {
+                // Process next mission
+                processNextMission(truck.getId());
+            }
+        }
+    }
+
+    /**
+     * Create and queue a depot return mission (internal helper)
+     */
+    private void createAndQueueDepotReturn(Truck truck) {
+        if (truck.getDepotId() == null) {
+            System.out.println("Truck " + truck.getId() + " has no depot assigned - staying at current location");
+            return;
+        }
+
+        Depot depot = depotRepository.findById(truck.getDepotId()).orElse(null);
+        if (depot == null) {
+            System.out.println("Depot not found for truck " + truck.getId());
+            return;
+        }
+
+        // Check if already at depot
+        if (truck.isAtDepot(depot.getLocation())) {
+            System.out.println("Truck " + truck.getId() + " is already at depot");
+            return;
+        }
+
+        // Create depot return mission
+        Mission depotMission = new Mission();
+        depotMission.setTruckId(truck.getId());
+        depotMission.setEmployeeId(truck.getEmployeeIds().isEmpty() ? null :
+                truck.getEmployeeIds().get(0));
+        depotMission.setBinIds(null); // NULL binIds indicates depot return
+        depotMission.setDate(LocalDateTime.now());
+        depotMission.setStatus("QUEUED");
+        depotMission.setRouteJson("");
+
+        missionRepository.save(depotMission);
+        System.out.println("Created depot return mission for truck: " + truck.getId());
+
+        // Immediately start the depot return
         processNextMission(truck.getId());
     }
 

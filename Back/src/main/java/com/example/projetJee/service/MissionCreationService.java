@@ -1,6 +1,7 @@
 package com.example.projetJee.service;
 
 import com.example.projetJee.model.*;
+import com.example.projetJee.repository.DepotRepository;
 import com.example.projetJee.repository.MissionRepository;
 import com.example.projetJee.repository.TruckRepository;
 import org.springframework.stereotype.Service;
@@ -15,24 +16,25 @@ public class MissionCreationService {
 
     private final MissionRepository missionRepository;
     private final TruckRepository truckRepository;
-
+    private final DepotRepository depotRepository;
     private final MissionExecutionService missionExecutionService;
 
     public MissionCreationService(
             MissionRepository missionRepository,
             TruckRepository truckRepository,
+            DepotRepository depotRepository,
             MissionExecutionService missionExecutionService) {
         this.missionRepository = missionRepository;
         this.truckRepository = truckRepository;
+        this.depotRepository = depotRepository;
         this.missionExecutionService = missionExecutionService;
     }
 
     /**
      * Creates a new mission for a bin and assigns it to the nearest truck
-     * No need to modify truck - queue is managed via Mission queries
+     * Mission will be inserted into truck's route before it returns to depot
      */
     public Mission createMissionForBin(Bin bin) throws IOException, InterruptedException {
-        // Get all trucks
         List<Truck> allTrucks = truckRepository.findAll();
 
         if (allTrucks.isEmpty()) {
@@ -45,8 +47,7 @@ public class MissionCreationService {
                         calculateDistance(truck.getLocation(), bin.getLocation())))
                 .orElseThrow(() -> new RuntimeException("Could not find nearest truck"));
 
-
-        // Create the mission
+        // Create the mission for the bin
         Mission mission = new Mission();
         mission.setTruckId(nearestTruck.getId());
         mission.setEmployeeId(nearestTruck.getEmployeeIds().isEmpty() ? null :
@@ -56,8 +57,26 @@ public class MissionCreationService {
         mission.setStatus("QUEUED");
         mission.setRouteJson("");
 
-        // Save mission (no need to update truck)
+        // Save mission
         Mission savedMission = missionRepository.save(mission);
+
+        // Check if there's a return-to-depot mission already queued
+        // If yes, the new mission should be inserted BEFORE the depot return
+        List<Mission> queuedMissions = missionRepository
+                .findByTruckIdAndStatusOrderByDateAsc(nearestTruck.getId(), "QUEUED");
+
+        Mission depotReturnMission = queuedMissions.stream()
+                .filter(m -> m.getBinIds() == null || m.getBinIds().isEmpty())
+                .findFirst()
+                .orElse(null);
+
+        if (depotReturnMission != null) {
+            // Update the new mission date to be before the depot return
+            savedMission.setDate(depotReturnMission.getDate().minusSeconds(1));
+            savedMission = missionRepository.save(savedMission);
+
+            System.out.println("Mission inserted before depot return for truck: " + nearestTruck.getId());
+        }
 
         // If truck is available, immediately start executing
         if ("AVAILABLE".equals(nearestTruck.getStatus())) {
@@ -80,6 +99,47 @@ public class MissionCreationService {
                     }
                 })
                 .toList();
+    }
+
+    /**
+     * Create a "return to depot" mission for a truck
+     * This is called after all bin missions are completed
+     */
+    public Mission createReturnToDepotMission(String truckId) {
+        Truck truck = truckRepository.findById(truckId)
+                .orElseThrow(() -> new RuntimeException("Truck not found: " + truckId));
+
+        if (truck.getDepotId() == null) {
+            throw new RuntimeException("Truck has no depot assigned");
+        }
+
+        // Verify depot exists
+        Depot depot = depotRepository.findById(truck.getDepotId())
+                .orElseThrow(() -> new RuntimeException("Depot not found: " + truck.getDepotId()));
+
+        // Check if there's already a depot return mission queued
+        List<Mission> queuedMissions = missionRepository
+                .findByTruckIdAndStatusOrderByDateAsc(truckId, "QUEUED");
+
+        boolean hasDepotReturn = queuedMissions.stream()
+                .anyMatch(m -> m.getBinIds() == null || m.getBinIds().isEmpty());
+
+        if (hasDepotReturn) {
+            System.out.println("Depot return mission already exists for truck: " + truckId);
+            return null;
+        }
+
+        // Create depot return mission (no bins = depot return)
+        Mission depotMission = new Mission();
+        depotMission.setTruckId(truckId);
+        depotMission.setEmployeeId(truck.getEmployeeIds().isEmpty() ? null :
+                truck.getEmployeeIds().get(0));
+        depotMission.setBinIds(null); // NULL binIds indicates depot return
+        depotMission.setDate(LocalDateTime.now());
+        depotMission.setStatus("QUEUED");
+        depotMission.setRouteJson("");
+
+        return missionRepository.save(depotMission);
     }
 
     /**

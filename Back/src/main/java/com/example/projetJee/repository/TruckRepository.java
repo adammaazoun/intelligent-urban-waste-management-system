@@ -8,5 +8,6 @@ import java.util.List;
 public interface TruckRepository extends MongoRepository<Truck,String> {
     List<Truck> findByStatus(String available);
     List<Truck> findByStatusIn(List<String> statuses);
-
+    List<Truck> findByDepotId(String depotId);
+    List<Truck> findByDepotIdAndStatus(String depotId, String status);
 }
