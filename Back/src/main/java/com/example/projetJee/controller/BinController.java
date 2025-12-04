@@ -5,6 +5,7 @@ import com.example.projetJee.model.Bin;
 import com.example.projetJee.service.BinService;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -12,6 +13,7 @@ import java.util.List;
 @CrossOrigin("*")
 public class BinController {
     private final BinService service;
+
     public BinController(BinService service) {
         this.service = service;
     }
@@ -32,7 +34,7 @@ public class BinController {
     }
 
     @PutMapping("/{id}")
-    public Bin updateBin(@PathVariable String id, @RequestBody Bin b) {
+    public Bin updateBin(@PathVariable String id, @RequestBody Bin b) throws IOException, InterruptedException {
         return service.updateBin(id, b);
     }
 

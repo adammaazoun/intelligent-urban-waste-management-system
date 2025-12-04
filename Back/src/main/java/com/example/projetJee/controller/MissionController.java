@@ -1,6 +1,7 @@
 package com.example.projetJee.controller;
 
 import com.example.projetJee.model.Mission;
+import com.example.projetJee.service.MissionExecutionService;
 import com.example.projetJee.service.MissionService;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,8 +13,10 @@ import java.util.List;
 public class MissionController {
 
     private final MissionService service;
-    public MissionController(MissionService service) {
+    private final MissionExecutionService serviceexecution;
+    public MissionController(MissionService service, MissionExecutionService serviceexecution) {
         this.service = service;
+        this.serviceexecution = serviceexecution;
     }
 
     @PostMapping
@@ -33,6 +36,9 @@ public class MissionController {
 
     @PutMapping("/{id}")
     public Mission updateMissionById(@PathVariable String id, @RequestBody Mission mission) {
+        if (mission.getStatus().equals("COMPLETED")){
+            serviceexecution.completeMission(id);
+        }
         return service.updateMission(id, mission);
     }
 
