@@ -15,7 +15,7 @@ public class Mission {
 
     private String truckId;
     private String employeeId;
-    private List<String> binIds;
+    private String  destinationId;
 
     private LocalDateTime date;
     private String status;

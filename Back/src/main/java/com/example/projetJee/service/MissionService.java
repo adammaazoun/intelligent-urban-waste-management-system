@@ -58,8 +58,8 @@ public class MissionService {
         if (newData.getStatus() != null) {
             mission.setStatus(newData.getStatus());
         }
-        if (newData.getBinIds() != null) {
-            mission.setBinIds(newData.getBinIds());
+        if (newData.getDestinationId() != null) {
+            mission.setDestinationId(newData.getDestinationId());
         }
 
         return repo.save(mission);

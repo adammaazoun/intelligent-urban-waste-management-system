@@ -35,6 +35,10 @@ public class MissionCreationService {
      * Ensures depot return mission is always last in the queue
      */
     public Mission createMissionForBin(Bin bin) throws IOException, InterruptedException {
+        if (isBinAlreadyScheduled(bin.getId())) {
+            throw new RuntimeException("Bin " + bin.getId() + " already has a pending mission (QUEUED or IN_PROGRESS)");
+        }
+
         List<Truck> allTrucks = truckRepository.findAll();
 
         if (allTrucks.isEmpty()) {
@@ -50,7 +54,7 @@ public class MissionCreationService {
         mission.setTruckId(nearestTruck.getId());
         mission.setEmployeeId(nearestTruck.getEmployeeIds().isEmpty() ? null :
                 nearestTruck.getEmployeeIds().get(0));
-        mission.setBinIds(List.of(bin.getId()));
+        mission.setDestinationId(bin.getId()); // Set bin ID as destination
         mission.setDate(LocalDateTime.now());
         mission.setStatus("QUEUED");
         mission.setRouteJson("");
@@ -67,6 +71,14 @@ public class MissionCreationService {
         return savedMission;
     }
 
+
+    private boolean isBinAlreadyScheduled(String binId) {
+        List<Mission> pendingMissions = missionRepository
+                .findByDestinationIdAndStatusIn(binId, List.of("QUEUED", "IN_PROGRESS"));
+
+        return !pendingMissions.isEmpty();
+    }
+
     /**
      * Ensures there's a depot return mission and it's scheduled after all other missions
      */
@@ -74,9 +86,9 @@ public class MissionCreationService {
         List<Mission> queuedMissions = missionRepository
                 .findByTruckIdAndStatusOrderByDateAsc(truckId, "QUEUED");
 
-        // Find existing depot return mission
+        // Find existing depot return mission (destination starts with "D")
         Mission depotReturnMission = queuedMissions.stream()
-                .filter(m -> m.getBinIds() == null || m.getBinIds().isEmpty())
+                .filter(m -> m.getDestinationId() != null && m.getDestinationId().startsWith("D"))
                 .findFirst()
                 .orElse(null);
 
@@ -86,7 +98,7 @@ public class MissionCreationService {
         } else {
             // Depot return exists - update its date to be after all other missions
             LocalDateTime latestMissionDate = queuedMissions.stream()
-                    .filter(m -> m.getBinIds() != null && !m.getBinIds().isEmpty()) // Only bin collection missions
+                    .filter(m -> m.getDestinationId() != null && m.getDestinationId().startsWith("B")) // Only bin collection missions
                     .map(Mission::getDate)
                     .max(LocalDateTime::compareTo)
                     .orElse(LocalDateTime.now());
@@ -100,8 +112,22 @@ public class MissionCreationService {
     }
 
     /**
+     * Creates multiple missions for a list of bins
+     */
+    public List<Mission> createMissionsForBins(List<Bin> bins) {
+        return bins.stream()
+                .map(bin -> {
+                    try {
+                        return createMissionForBin(bin);
+                    } catch (IOException | InterruptedException e) {
+                        throw new RuntimeException("Failed to create mission for bin: " + bin.getId(), e);
+                    }
+                })
+                .toList();
+    }
+
+    /**
      * Create a "return to depot" mission for a truck
-     * This is called after all bin missions are completed
      */
     public void createReturnToDepotMission(String truckId) {
         Truck truck = truckRepository.findById(truckId)
@@ -120,7 +146,7 @@ public class MissionCreationService {
                 .findByTruckIdAndStatusOrderByDateAsc(truckId, "QUEUED");
 
         boolean hasDepotReturn = queuedMissions.stream()
-                .anyMatch(m -> m.getBinIds() == null || m.getBinIds().isEmpty());
+                .anyMatch(m -> m.getDestinationId() != null && m.getDestinationId().startsWith("D"));
 
         if (hasDepotReturn) {
             System.out.println("Depot return mission already exists for truck: " + truckId);
@@ -134,12 +160,12 @@ public class MissionCreationService {
                 .orElse(LocalDateTime.now())
                 .plusSeconds(1);
 
-        // Create depot return mission (no bins = depot return)
+        // Create depot return mission with depot ID as destination
         Mission depotMission = new Mission();
         depotMission.setTruckId(truckId);
         depotMission.setEmployeeId(truck.getEmployeeIds().isEmpty() ? null :
                 truck.getEmployeeIds().get(0));
-        depotMission.setBinIds(null); // NULL binIds indicates depot return
+        depotMission.setDestinationId(depot.getId()); // Set depot ID as destination (D001, etc.)
         depotMission.setDate(depotReturnDate);
         depotMission.setStatus("QUEUED");
         depotMission.setRouteJson("");
@@ -147,6 +173,20 @@ public class MissionCreationService {
         System.out.println("Created depot return mission for truck: " + truckId + " at " + depotReturnDate);
 
         missionRepository.save(depotMission);
+    }
+
+    /**
+     * Check if a mission is a depot return mission
+     */
+    public boolean isDepotReturnMission(Mission mission) {
+        return mission.getDestinationId() != null && mission.getDestinationId().startsWith("D");
+    }
+
+    /**
+     * Check if a mission is a bin collection mission
+     */
+    public boolean isBinCollectionMission(Mission mission) {
+        return mission.getDestinationId() != null && mission.getDestinationId().startsWith("B");
     }
 
     /**

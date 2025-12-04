@@ -16,4 +16,17 @@ public interface MissionRepository extends MongoRepository<Mission,String> {
     List<Mission> findByTruckIdAndStatusInOrderByDateAsc(String truckId, List<String> queued);
 
     Optional<Object> findFirstByTruckIdAndStatusOrderByDateAsc(String truckId, String inProgress);
+
+    List<Mission> findByDestinationIdAndStatusIn(String destinationId, List<String> statuses);
+
+    /**
+     * OPTIONAL: Find all pending missions for a specific bin
+     */
+    default boolean hasPendingMissionForBin(String binId) {
+        List<Mission> pendingMissions = findByDestinationIdAndStatusIn(
+                binId,
+                List.of("QUEUED", "IN_PROGRESS")
+        );
+        return !pendingMissions.isEmpty();
+    }
 }
