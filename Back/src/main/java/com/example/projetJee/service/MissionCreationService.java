@@ -32,7 +32,7 @@ public class MissionCreationService {
 
     /**
      * Creates a new mission for a bin and assigns it to the nearest truck
-     * Mission will be inserted into truck's route before it returns to depot
+     * Ensures depot return mission is always last in the queue
      */
     public Mission createMissionForBin(Bin bin) throws IOException, InterruptedException {
         List<Truck> allTrucks = truckRepository.findAll();
@@ -41,13 +41,11 @@ public class MissionCreationService {
             throw new RuntimeException("No trucks available!");
         }
 
-        // Find nearest truck (regardless of status)
         Truck nearestTruck = allTrucks.stream()
                 .min(Comparator.comparing(truck ->
                         calculateDistance(truck.getLocation(), bin.getLocation())))
                 .orElseThrow(() -> new RuntimeException("Could not find nearest truck"));
 
-        // Create the mission for the bin
         Mission mission = new Mission();
         mission.setTruckId(nearestTruck.getId());
         mission.setEmployeeId(nearestTruck.getEmployeeIds().isEmpty() ? null :
@@ -57,26 +55,9 @@ public class MissionCreationService {
         mission.setStatus("QUEUED");
         mission.setRouteJson("");
 
-        // Save mission
         Mission savedMission = missionRepository.save(mission);
 
-        // Check if there's a return-to-depot mission already queued
-        // If yes, the new mission should be inserted BEFORE the depot return
-        List<Mission> queuedMissions = missionRepository
-                .findByTruckIdAndStatusOrderByDateAsc(nearestTruck.getId(), "QUEUED");
-
-        Mission depotReturnMission = queuedMissions.stream()
-                .filter(m -> m.getBinIds() == null || m.getBinIds().isEmpty())
-                .findFirst()
-                .orElse(null);
-
-        if (depotReturnMission != null) {
-            // Update the new mission date to be before the depot return
-            savedMission.setDate(depotReturnMission.getDate().minusSeconds(1));
-            savedMission = missionRepository.save(savedMission);
-
-            System.out.println("Mission inserted before depot return for truck: " + nearestTruck.getId());
-        }
+        ensureDepotReturnIsLast(nearestTruck.getId());
 
         // If truck is available, immediately start executing
         if ("AVAILABLE".equals(nearestTruck.getStatus())) {
@@ -87,25 +68,42 @@ public class MissionCreationService {
     }
 
     /**
-     * Creates multiple missions for a list of bins
+     * Ensures there's a depot return mission and it's scheduled after all other missions
      */
-    public List<Mission> createMissionsForBins(List<Bin> bins) {
-        return bins.stream()
-                .map(bin -> {
-                    try {
-                        return createMissionForBin(bin);
-                    } catch (IOException | InterruptedException e) {
-                        throw new RuntimeException("Failed to create mission for bin: " + bin.getId(), e);
-                    }
-                })
-                .toList();
+    private void ensureDepotReturnIsLast(String truckId) {
+        List<Mission> queuedMissions = missionRepository
+                .findByTruckIdAndStatusOrderByDateAsc(truckId, "QUEUED");
+
+        // Find existing depot return mission
+        Mission depotReturnMission = queuedMissions.stream()
+                .filter(m -> m.getBinIds() == null || m.getBinIds().isEmpty())
+                .findFirst()
+                .orElse(null);
+
+        if (depotReturnMission == null) {
+            // No depot return mission exists - create one
+            createReturnToDepotMission(truckId);
+        } else {
+            // Depot return exists - update its date to be after all other missions
+            LocalDateTime latestMissionDate = queuedMissions.stream()
+                    .filter(m -> m.getBinIds() != null && !m.getBinIds().isEmpty()) // Only bin collection missions
+                    .map(Mission::getDate)
+                    .max(LocalDateTime::compareTo)
+                    .orElse(LocalDateTime.now());
+
+            // Set depot return to be 1 second after the latest bin mission
+            depotReturnMission.setDate(latestMissionDate.plusSeconds(1));
+            missionRepository.save(depotReturnMission);
+
+            System.out.println("Updated depot return mission date for truck: " + truckId);
+        }
     }
 
     /**
      * Create a "return to depot" mission for a truck
      * This is called after all bin missions are completed
      */
-    public Mission createReturnToDepotMission(String truckId) {
+    public void createReturnToDepotMission(String truckId) {
         Truck truck = truckRepository.findById(truckId)
                 .orElseThrow(() -> new RuntimeException("Truck not found: " + truckId));
 
@@ -126,8 +124,15 @@ public class MissionCreationService {
 
         if (hasDepotReturn) {
             System.out.println("Depot return mission already exists for truck: " + truckId);
-            return null;
+            return;
         }
+
+        // Find the latest mission date to schedule depot return after it
+        LocalDateTime depotReturnDate = queuedMissions.stream()
+                .map(Mission::getDate)
+                .max(LocalDateTime::compareTo)
+                .orElse(LocalDateTime.now())
+                .plusSeconds(1);
 
         // Create depot return mission (no bins = depot return)
         Mission depotMission = new Mission();
@@ -135,11 +140,13 @@ public class MissionCreationService {
         depotMission.setEmployeeId(truck.getEmployeeIds().isEmpty() ? null :
                 truck.getEmployeeIds().get(0));
         depotMission.setBinIds(null); // NULL binIds indicates depot return
-        depotMission.setDate(LocalDateTime.now());
+        depotMission.setDate(depotReturnDate);
         depotMission.setStatus("QUEUED");
         depotMission.setRouteJson("");
 
-        return missionRepository.save(depotMission);
+        System.out.println("Created depot return mission for truck: " + truckId + " at " + depotReturnDate);
+
+        missionRepository.save(depotMission);
     }
 
     /**
