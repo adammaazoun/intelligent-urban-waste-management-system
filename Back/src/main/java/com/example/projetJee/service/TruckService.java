@@ -88,7 +88,7 @@ public class TruckService {
                 .orElseThrow(() -> new RuntimeException("Depot not found with id: " + depotId));
 
         truck.setDepotId(depotId);
-        truck.setLastUpdate(new Date());
+        truck.setLastUpdate(new Date().toInstant());
 
         return repo.save(truck);
     }
@@ -114,7 +114,7 @@ public class TruckService {
         truck.setLocation(newLocation);
 
         truck.setStatus("AVAILABLE");
-        truck.setLastUpdate(new Date());
+        truck.setLastUpdate(new Date().toInstant());
 
         return repo.save(truck);
     }
