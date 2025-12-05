@@ -5,15 +5,19 @@ import com.example.projetJee.service.MissionService;
 import com.example.projetJee.repository.BinRepository;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
 public class BinService {
     private final BinRepository repo;
     private  final MissionService missionService;
-    public BinService(BinRepository repo , MissionService missionService) {
+    private  final MissionCreationService missionServicecreation;
+    public BinService(BinRepository repo , MissionService missionService, MissionCreationService missionServicecreation) {
         this.repo = repo;
         this.missionService = missionService;
+
+        this.missionServicecreation = missionServicecreation;
     }
 
     public Bin createBin(Bin b) {
@@ -28,7 +32,7 @@ public class BinService {
         return repo.findById(id).orElse(null);
     }
 
-    public Bin updateBin(String id, Bin newData) {
+    public Bin updateBin(String id, Bin newData) throws IOException, InterruptedException {
         Bin bin = repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Bin not found with id: " + id));
 
@@ -40,7 +44,7 @@ public class BinService {
             if (newData.getFillLevel() >= 90) {
                 bin.setFillLevel(newData.getFillLevel());
             }
-            missionService.createMissionForBin(bin);
+            missionServicecreation.createMissionForBin(bin);
 
         }
 
