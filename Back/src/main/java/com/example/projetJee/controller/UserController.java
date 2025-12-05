@@ -1,5 +1,6 @@
 package com.example.projetJee.controller;
 
+import com.example.projetJee.model.SignupRequest;
 import com.example.projetJee.model.User;
 import com.example.projetJee.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +17,12 @@ public class UserController {
 
     // ------------------------- SIGNUP -------------------------
     @PostMapping("/signup")
-    public User signup(@RequestBody User user) {
-        return userService.signup(user);
+    public User signup(@RequestBody SignupRequest request) {
+        User user = new User();
+        user.setUsername(request.getUsername());
+        user.setPassword(request.getPassword());
+        user.setRole("EMPLOYEE");
+        return userService.signup(user, request.getEmail());
     }
 
     // ------------------------- LOGIN -------------------------

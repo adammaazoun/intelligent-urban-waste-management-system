@@ -2,7 +2,9 @@ package com.example.projetJee.controller;
 
 
 import com.example.projetJee.model.Employee;
+import com.example.projetJee.repository.EmployeeRepository;
 import com.example.projetJee.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,6 +17,15 @@ public class EmployeeController {
     private final EmployeeService service;
     public EmployeeController(EmployeeService service) {
         this.service = service;
+    }
+
+    @Autowired
+    private EmployeeRepository employeeRepository;
+
+    @PostMapping("/admin/employees")
+    public Employee createEmployeeByAdmin(@RequestBody Employee employee) {
+        // Admin creates employee with all details
+        return employeeRepository.save(employee);
     }
 
     @PostMapping

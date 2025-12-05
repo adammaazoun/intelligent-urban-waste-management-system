@@ -1,6 +1,8 @@
 package com.example.projetJee.service;
 
+import com.example.projetJee.model.Employee;
 import com.example.projetJee.model.User;
+import com.example.projetJee.repository.EmployeeRepository;
 import com.example.projetJee.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,10 +18,25 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public User signup(User user) {
-        // hash the password
+    @Autowired
+    private EmployeeRepository employeeRepository;
+
+    public User signup(User user, String email) {
+
+        Employee employee = employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No employee found with this email. Please contact admin."));
+
+        if (userRepository.existsByUsername(user.getUsername())) {
+            throw new IllegalArgumentException("Username already exists.");
+        }
+        if (userRepository.existsByEmployeeId(employee.getId())) {
+            throw new IllegalArgumentException("An account already exists for this employee.");
+        }
+        user.setEmployeeId(employee.getId());
+        user.setRole("EMPLOYEE");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
+
     }
 
     public User login(String username, String password) {
