@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import apiCall from '../api/apiClient';
 import type { Bin } from '../types/Bin';
 import type { Truck } from '../types/Truck';
+import type { Depot } from '../types/Depot';
 
 interface UseDataFetcherProps {
     storageValue: string;
 }
 
 const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
-    const [data, setData] = useState<(Bin | Truck)[]>([]);
+    const [data, setData] = useState<(Bin | Truck | Depot)[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -24,10 +25,11 @@ const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
                     const [binsData, trucksData] = await Promise.all([
                         apiCall<Bin[]>('/bins', 'GET'),
                         apiCall<Truck[]>('/trucks', 'GET'),
+                        apiCall<Depot[]>('/depots', 'GET'),
                     ]);
                     setData([...binsData, ...trucksData]);
                 } else {
-                    const result = await apiCall<(Bin | Truck)[]>(`/${storageValue.toLowerCase()}`, 'GET');
+                    const result = await apiCall<(Bin | Truck | Depot)[]>(`/${storageValue.toLowerCase()}`, 'GET');
                     setData(result);
                 }
             } catch (error) {

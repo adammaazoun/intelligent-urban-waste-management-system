@@ -1,5 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Search, MapPin, Truck as TruckIcon, Trash2, X, Plus } from 'lucide-react';
+import { Search, MapPin, Truck as TruckIcon, Trash, Trash2, X, Plus, SquarePen } from 'lucide-react';
+import AddItem from './AddItem';
+import TruckForm from './TruckForm';
+import BinForm from './BinForm';
+import DeleteDialog from './DeleteDialog';
 
 const getStatusDotColor = (status: string) => {
   switch (status.toLowerCase()) {
@@ -42,37 +46,25 @@ const getStatusTextColor = (status: string) => {
   }
 };
 
-// ---------------------- DELETE THIS ---------------------------
-interface TruckData {
-  id: string;
-  location: string;
-  status: 'active' | 'collecting' | 'offline' | 'maintenance';
-}
-const trucks: TruckData[] = [
-  { id: 'T0001', location: 'Maintenance Bay 3', status: 'maintenance' },
-  { id: 'T0002', location: '456 Oak Ave, Illinois', status: 'active' },
-  { id: 'T0003', location: 'I-95 Southbound, Mile 45', status: 'collecting' },
-  { id: 'T0004', location: 'I-95 Southbound, Mile 45', status: 'collecting' },
-  { id: 'T0005', location: '123 Main St, Delaware', status: 'active' },
-  { id: 'T0006', location: 'Parking Lot A, Depot', status: 'offline' },
-  { id: 'T0006', location: 'Parking Lot A, Depot', status: 'offline' },
-  { id: 'T0006', location: 'Parking Lot A, Depot', status: 'offline' },
-];
-// -------------------------------------------------
-
 interface SidebarDataProps {
-  visible?: boolean;
-  onSetSidebarDataVisible?: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedItem?: string;
-  selectedItemId?: string;
-  setItemIdToStorage?: (key: string, value: string) => void;
-  data?: any;
-  loading?: boolean;
-  error?: string;
+  visible: boolean;
+  onSetSidebarDataVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedItem: string;
+  selectedItemId: string;
+  setItemIdToStorage: (key: string, value: string) => void;
+  data: any;
+  loading: boolean;
+  error: string;
+  isPickingLocation: boolean;
+  setIsPickingLocation: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedLocation: { lat: number; lng: number } | null;
+  setSelectedLocation: React.Dispatch<React.SetStateAction<{ lat: number; lng: number } | null>>;
 }
 
-const SidebarData: React.FC<SidebarDataProps> = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data, loading, error }) => {
+const SidebarData: React.FC<SidebarDataProps> = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data, loading, error, isPickingLocation, setIsPickingLocation, selectedLocation, setSelectedLocation }) => {
   const [searchValue, setSearchValue] = useState('');
+  const [addItemPopupState, setAddItemPopupState] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   useEffect(() => {
     setSearchValue('');
@@ -93,114 +85,131 @@ const SidebarData: React.FC<SidebarDataProps> = ({ visible, onSetSidebarDataVisi
     });
   }, [data, searchValue]);
 
-
-  if (!visible || !selectedItem || selectedItem.toLowerCase() === "all") return null;
-
-  function addItemHandler() { 
-    // TODO
-  }
-
-  if (loading) {
-    return (
-      <div className=" bg-white rounded-xl shadow-lg border p-4 border-gray-100 transition-all duration-300 ease-in-out text-black">
-        <p>Loading...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className=" bg-white rounded-xl shadow-lg border p-4 border-gray-100 transition-all duration-300 ease-in-out text-red-600">
-        <p>Error Occured ! ...</p> <br />
-        <p className="text-gray-300">Refresh the page .</p>
-      </div>
-    );
-  }
-
+  
+  const FormComponent = selectedItem === "Trucks" ? TruckForm : BinForm;
   return (
-    <div 
-      className={`
-        shrink-0 w-max bg-white rounded-xl shadow-lg border p-4 border-gray-100 transition-all duration-300 ease-in-out
-        ${visible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none absolute'}
-      `}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between pb-4">
-        <h2 className="text-xl font-bold text-gray-800">{selectedItem}</h2>
-        {/* Functional X Icon */}
-        <X
-          className="w-5 h-5 text-gray-500 cursor-pointer hover:text-red-600 transition-colors"
-          onClick={() => onSetSidebarDataVisible?.(false)}
-          aria-label="Close Sidebar"
-        />
-      </div>
+    <>
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmId && (
+        <DeleteDialog deleteConfirmId={deleteConfirmId} selectedItem={selectedItem} setDeleteConfirmId={setDeleteConfirmId} />
+      )}
 
-
-      {/* Add New Item */}
-      <button
-        className="w-full flex items-center gap-2 justify-center cursor-pointer mb-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-        onClick={() => addItemHandler()}
+      <AddItem 
+        visible={addItemPopupState} 
+        onClose={() => setAddItemPopupState(false)}
+        title={selectedItem === 'Trucks' ? 'Add Truck' : 'Add Bin'}
       >
-        Add New {selectedItem}
-        <Plus />
-      </button>
+        <FormComponent isPickingLocation={isPickingLocation} setIsPickingLocation={setIsPickingLocation} selectedLocation={selectedLocation} setSelectedLocation={setSelectedLocation} />
+      </AddItem>
+      <div 
+        className={`
+          shrink-0 w-max bg-white rounded-xl shadow-lg border p-4 border-gray-100 transition-all duration-300 ease-in-out
+          ${visible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none absolute'}
+        `}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4">
+          <h2 className="text-xl font-bold text-gray-800">{selectedItem}</h2>
+          <button
+            onClick={() => onSetSidebarDataVisible?.(false)}
+            aria-label="Close Sidebar"
+            className="cursor pointer p-1 rounded hover:bg-gray-100 transition-colors"
+            >
+            <X className="w-5 h-5 text-gray-600" />
+          </button>
+        </div>
 
-      {/* Search Input */}
-      <div className="relative mb-5">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <input
-          type="text"
-          placeholder="Search Trucks or Location..."
-          className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-200"
-          value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
-        />
-      </div>
+        {/* Add New Item */}
+        <button
+          className="w-full flex items-center gap-2 justify-center cursor-pointer mb-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+          onClick={() => setAddItemPopupState(!addItemPopupState)}
+        >
+          Add New {selectedItem}
+          <Plus />
+        </button>
 
-      {/* Items List */}
-      <div className="space-y-3 max-h-[calc(100vh-15rem)]! overflow-y-auto pr-1">
-        {filteredData.map((ele: any, index: number) => (
-          <div
-            key={`${ele.id}-${index}`}
-            onClick={() => setItemIdToStorage?.('selectedItemId', ele.id)}
-            className={`
-              cursor-pointer p-3 border border-gray-200 rounded-lg  transition-colors
-              ${ele.id === selectedItemId ? 'bg-gray-200' : 'hover:bg-gray-100 bg-white'}
-            `}
-            aria-selected={ele.id === selectedItemId}
-          >
-            <div className="flex items-start gap-3">
-              {/* Icon and Status Dot Container */}
-              <div className="relative p-2 bg-gray-100 rounded-full shrink-0">
-                {
-                  selectedItem.toLowerCase() === 'trucks' ? (
-                    <TruckIcon className="w-5 h-5 text-gray-600" /> 
-                  ) : (
-                    <Trash2 className="w-5 h-5 text-gray-600" />
-                  )
-                }
-                {/* Status Dot */}
-                <span className={`absolute top-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${getStatusDotColor(ele.status)}`} />
+        {/* Search Input */}
+        <div className="relative mb-5">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder={`Search ${selectedItem} by id, status, location ...`}
+            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-200"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+          />
+        </div>
+
+        {/* Items List */}
+        <div className="space-y-3 max-h-[calc(100vh-15rem)]! overflow-y-auto pr-1">
+          {filteredData.map((ele: any, index: number) => (
+            <div
+              key={`${ele.id}-${index}`}
+              onClick={() => setItemIdToStorage?.('selectedItemId', ele.id)}
+              className={`
+                cursor-pointer p-3 border border-gray-200 rounded-lg transition-colors relative group
+                ${ele.id === selectedItemId ? 'bg-gray-200' : 'hover:bg-gray-100 bg-white'}
+              `}
+              aria-selected={ele.id === selectedItemId}
+            >
+              {/* Delete & Modify Icons - Appears on Hover */}
+              <div className='space-x-1 absolute top-1 right-1 opacity-0 group-hover:opacity-100'>
+                <button
+                  // onClick={(e) => {
+                  //   e.stopPropagation();
+                  //   setDeleteConfirmId(ele.id);
+                  // }}
+                  className="p-2 rounded-lg bg-blue-50 text-blue-600 transition-opacity hover:bg-blue-100"
+                  aria-label="Delete item"
+                >
+                  <SquarePen className="w-4 h-4" />
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeleteConfirmId(ele.id);
+                  }}
+                  className="p-2 rounded-lg bg-red-50 text-red-600 transition-opacity hover:bg-red-100"
+                  aria-label="Delete item"
+                >
+                  <Trash className="w-4 h-4" />
+                </button>
               </div>
-              
-              {/* Truck Details */}
-              <div>
-                <span className="font-bold text-gray-800 uppercase text-sm">{ele.id}</span>
-                <p className={`text-xs font-medium capitalize mt-0.5 ${getStatusTextColor(ele.status)}`}>
-                  Status: {ele.status}
-                </p>
-                <div className='flex items-center gap-1 mt-1'>
-                  <MapPin className='w-3 h-3 text-blue-500 shrink-0' />
-                  <p className="text-xs text-gray-600 truncate">
-                    {ele.location.latitude.toFixed(5)}, {ele.location.longitude.toFixed(5)}
+
+              <div className="flex items-start gap-3">
+                {/* Icon and Status Dot Container */}
+                <div className="relative p-2 bg-gray-100 rounded-full shrink-0">
+                  {
+                    selectedItem.toLowerCase() === 'trucks' ? (
+                      <TruckIcon className="w-5 h-5 text-gray-600" /> 
+                    ) : (
+                      <Trash2 className="w-5 h-5 text-gray-600" />
+                    )
+                  }
+                  {/* Status Dot */}
+                  <span className={`absolute top-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${getStatusDotColor(ele.status)}`} />
+                </div>
+                
+                {/* Truck Details */}
+                <div>
+                  <span className="font-bold text-gray-800 uppercase text-sm">{ele.id}</span>
+                  <p className={`text-xs font-medium capitalize mt-0.5 ${getStatusTextColor(ele.status)}`}>
+                    Status: {ele.status}
                   </p>
+                  <div className='flex items-center gap-1 mt-1'>
+                    <MapPin className='w-3 h-3 text-blue-500 shrink-0' />
+                    <p className="text-xs text-gray-600 truncate">
+                      {ele.location.latitude.toFixed(5)}, {ele.location.longitude.toFixed(5)}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+    </>      
   );
 };
 

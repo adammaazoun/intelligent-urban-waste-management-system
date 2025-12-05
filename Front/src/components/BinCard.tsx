@@ -7,14 +7,6 @@ interface BinCardProps {
 }
 
 const BinCard = ({ bin }: BinCardProps) => {
-    // TODO: delete this obj and make API call to get bin data by ID stored in localstorage with selectedItemId
-    // const bin = {
-    //     id: 'B0006',
-    //     type: 'glass',
-    //     fillLevel: 20,
-    //     status: 'normal',
-    //     location: '123 Main St, Downtown'
-    // };
 
     return (
         <>

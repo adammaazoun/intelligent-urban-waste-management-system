@@ -8,16 +8,6 @@ interface BinCardProps {
 
 const TruckCard = ({ truck }: BinCardProps) => {
 
-    // // TODO: delete this obj and make API call to get truck data by ID stored in localstorage with selectedItemId
-    // const truck = {
-    //     id: 'T0001',
-    //     status: 'maintenance',
-    //     capacity: 75,
-    //     team: 'Team Alpha'
-    // };
-
-    console.log("Truck data in TruckCard:", truck);
-
     return (
         <>
             {/* Header */}

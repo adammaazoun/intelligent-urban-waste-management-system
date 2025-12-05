@@ -9,8 +9,10 @@ body {
 
 :root {
   --primary-cl: #163c45;
-  --main-bg: #34495E;
-  --hover-main: #2C3E50;
+  /* --main-bg: #34495E; */
+  --main-bg: #009688;
+  /* --hover-main: #2C3E50; */
+  --hover-main: #017066;
 }
 
 .bar {

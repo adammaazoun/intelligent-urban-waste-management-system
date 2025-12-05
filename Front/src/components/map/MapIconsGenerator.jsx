@@ -1,11 +1,11 @@
-import TruckCard from './TruckCard';
-import BinCard from './BinCard';
+import TruckCard from '../TruckCard';
+import BinCard from '../BinCard'; 
+import DepotCard from '../DepotCard';
 import { Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Truck, Trash2 } from 'lucide-react';
+import { Truck, Trash2, House, CircleQuestionMark } from 'lucide-react';
 import { useRef, useEffect } from 'react';
-import MarkerClusterGroup from "react-leaflet-markercluster";
 
 
 const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
@@ -14,8 +14,6 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
 
     // make cards open when selectedItemId in the Sidebardata changes
     useEffect(() => {
-        console.log("working !!!!!!!!!!!!!!!!!!!!");
-        
         if (!selectedItemId) return;
 
         const keys = Object.keys(markerRefs.current || {});
@@ -53,6 +51,31 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
         }
     }, [selectedItemId, map]);
 
+    // TODO: make these functions in a utils file
+    function getIcon(type) {
+        switch (type) {
+            case 'T':
+                return truckIcon;
+            case 'B':
+                return trashIcon;
+            case 'D':
+                return depotIcon;
+            default:
+                return CircleQuestionMark;
+        }
+    }
+    function ItemCard(item) {
+        if (item.id.startsWith('T')) {
+            return <TruckCard truck={item} />;
+        } else if (item.id.startsWith('B')) {
+            return <BinCard bin={item} />;
+        } else if (item.id.startsWith('D')) {
+            return <DepotCard depot={item} />;
+        } else {
+            return <div>Unknown Item</div>;
+        }
+    }
+
     // Render a Lucide icon to an SVG string and force a solid fill color.
     function svgForIcon(IconComponent, size = 16, fill = '#6b7280') {
         const raw = renderToStaticMarkup(<IconComponent size={size} />);
@@ -79,16 +102,17 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
     // Prepare icons will be pinned in the map
     const truckSvg = svgForIcon(Truck, 20, '#6b7280');    // icon, size, fill icon color
     const trashSvg = svgForIcon(Trash2, 20, '#6b7280');
+    const depotSvg = svgForIcon(House, 20, '#6b7280');
 
     const truckIcon = createCircleDivIcon(truckSvg, '#3b82f6');     // TODO: the color must be changed here based in the bin status
     const trashIcon = createCircleDivIcon(trashSvg, '#29ab87');
+    const depotIcon = createCircleDivIcon(trashSvg, '#e91e63');
 
     return (
         <>
             {
             data.map((item, index) => {
-                const isTruck = item.id.slice(0, 1) === 'T';
-                const icon = isTruck ? truckIcon : trashIcon;
+                const icon = getIcon(item.id.slice(0, 1));
                 return (
                     <Marker
                         key={`${item.id}-${index}`}
@@ -107,7 +131,7 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
                             closeButton={false}
                             offset={[0, -22]}
                         >
-                            {isTruck ? <TruckCard truck={item} /> : <BinCard bin={item} />}
+                            {ItemCard(item)}
                         </Popup>
                     </Marker>
                 )
