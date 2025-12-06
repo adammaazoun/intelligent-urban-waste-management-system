@@ -15,7 +15,7 @@ export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevi
     { id: 'All', icon: FlagTriangleRight, label: 'All' },
     { id: 'Bins', icon: Trash, label: 'Bins' },
     { id: 'Trucks', icon: Truck, label: 'Trucks' },
-    { id: 'Warehouse', icon: Warehouse, label: 'Warehouse' },
+    { id: 'Depots', icon: Warehouse, label: 'Depots' },
     { id: 'Missions', icon: Crosshair, label: 'Missions' },
   ];
 

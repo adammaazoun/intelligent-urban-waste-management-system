@@ -3,6 +3,6 @@ export interface Depot {
   name: string;
   location: Location;
   capacity: number;          // Maximum number of trucks
-  status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE';
+  status: 'Active' | 'Inactive' | 'Maintenance';
   lastUpdate: Date;
 }

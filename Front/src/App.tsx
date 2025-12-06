@@ -75,11 +75,8 @@ function App() {
           selectedItem={storageValue} 
           selectedItemId={selectedItemId} 
           setItemIdToStorage={setItemIdToStorage} 
-          data={data} error={error} 
-          isPickingLocation={isPickingLocation} 
-          setIsPickingLocation={setIsPickingLocation} 
-          selectedLocation={selectedLocation} 
-          setSelectedLocation={setSelectedLocation} />
+          data={data}
+        />
       </div>
     </Map> 
   );

@@ -14,7 +14,6 @@ const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        console.log("making an API call ! ..");
         const fetchData = async () => {
             setLoading(true);
             setError(null);
@@ -22,14 +21,15 @@ const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
             try {
                 if (!storageValue || storageValue.toLowerCase() === "all") {
                     // Fetch both APIs and combine results
-                    const [binsData, trucksData] = await Promise.all([
+                    const [depotsData, binsData, trucksData] = await Promise.all([
+                        apiCall<Depot[]>('/depots', 'GET'),
                         apiCall<Bin[]>('/bins', 'GET'),
                         apiCall<Truck[]>('/trucks', 'GET'),
-                        apiCall<Depot[]>('/depots', 'GET'),
                     ]);
-                    setData([...binsData, ...trucksData]);
+                    setData([...depotsData, ...binsData, ...trucksData]);
                 } else {
                     const result = await apiCall<(Bin | Truck | Depot)[]>(`/${storageValue.toLowerCase()}`, 'GET');
+                    console.log(result);
                     setData(result);
                 }
             } catch (error) {

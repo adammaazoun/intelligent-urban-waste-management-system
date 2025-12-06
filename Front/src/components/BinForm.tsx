@@ -1,9 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronLeft, MapPin, Loader } from 'lucide-react';
 import LocationPicker from './map/LocationPicker';
 import useFormNavigation from '../hooks/useFormNavigation';
+import type { Bin } from '../types/Bin';
+import { useFormSubmit } from '../hooks/handleSubmitItem';
 
-const BinForm = () => {
+interface BinFormProps {
+  isEdit: boolean;
+    setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
+    initItemData: Bin;
+    setInitItemData: React.Dispatch<React.SetStateAction<Bin | null>>;
+}
+
+const BinForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: BinFormProps) => {
   const { page, isTransitioning, handleNext, handleBack } = useFormNavigation(1);
 
   // Page 1 fields (bin details)
@@ -13,14 +22,30 @@ const BinForm = () => {
   const [selectedLat, setSelectedLat] = useState<number | undefined>();
   const [selectedLng, setSelectedLng] = useState<number | undefined>();
   const [showLocationPicker, setShowLocationPicker] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
 
+  // Populate form fields if in edit mode
+  useEffect(() => {
+    if (isEdit) {
+      setType(initItemData.type);
+      if (initItemData.location) {
+        setSelectedLat(initItemData.location.latitude);
+        setSelectedLng(initItemData.location.longitude);
+      }
+    }
+  }, [isEdit]);
+
+  const { isLoading, submit } = useFormSubmit({
+    endpoint: 'bins',
+    isEdit,
+    itemId: initItemData?.id,
+    setIsEdit,
+    setInitItemData
+  });
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedLat || !selectedLng) return;
 
-    setIsLoading(true);
-    try {
       const binData = {
         type,
         location: {
@@ -28,33 +53,12 @@ const BinForm = () => {
           longitude: selectedLng,
         },
       };
-
-      const response = await fetch('http://localhost:9090/api/bins', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(binData),
-      });
-
-      if (response.ok) {
-        const savedBin = await response.json();
-        console.log('Bin saved successfully:', savedBin);
-        alert('Bin saved successfully!');
-        // Reset form
+      
+      submit(binData, () => {
         setType('general');
         setSelectedLat(undefined);
         setSelectedLng(undefined);
-      } else {
-        console.error('Error saving bin:', response.statusText);
-        alert('Error saving bin. Please try again.');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Error saving bin. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
+      });
   };
 
   return (
@@ -72,7 +76,7 @@ const BinForm = () => {
           <div>
             <label className="block text-sm font-medium text-gray-900 mb-2">Type</label>
             <select
-              value={type}
+              value={initItemData ? initItemData.type : type}
               onChange={(e) => setType(e.target.value)}
               className="w-full bg-white text-gray-900 border-2 border-gray-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-green-500 "
             >
@@ -145,14 +149,14 @@ const BinForm = () => {
                     disabled={!selectedLat || !selectedLng || isLoading}
                     className={`px-4 py-2 rounded bg-green-600 text-white text-sm hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center gap-2`}
                 >
-                    {isLoading ? (
-                        <>
-                            <Loader className="w-4 h-4 animate-spin" />
-                            Saving...
-                        </>
-                    ) : (
-                        'Save Bin'
-                    )}
+                  {isLoading ? (
+                      <>
+                          <Loader className="w-4 h-4 animate-spin" />
+                          Saving...
+                      </>
+                  ) : (
+                      'Save Bin'
+                  )}
                 </button>
             </div>
         </div>

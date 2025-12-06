@@ -3,7 +3,7 @@ const handleDeleteItem = async (id: string, selectedItem: string, setIsDeleting:
 
     setIsDeleting(true);
     try {
-      const endpoint = selectedItem.toLowerCase() === 'trucks' ? `http://localhost:9090/api/trucks/${id}` : `http://localhost:9090/api/bins/${id}`;
+      const endpoint = `http://localhost:9090/api/${selectedItem.toLowerCase()}/${id}`;
 
       const response = await fetch(endpoint, {
         method: 'DELETE',
@@ -13,7 +13,6 @@ const handleDeleteItem = async (id: string, selectedItem: string, setIsDeleting:
       });
 
       if (response.ok) {
-        console.log(`${selectedItem} deleted successfully`);
         setDeleteConfirmId(null);
         // refresh data here if you have a refresh function
         

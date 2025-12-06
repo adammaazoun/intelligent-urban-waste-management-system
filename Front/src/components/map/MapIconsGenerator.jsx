@@ -45,13 +45,11 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
             const latlng = typeof marker.getLatLng === 'function' ? marker.getLatLng() : null;
             if (latlng && map) map.setView(latlng, map.getZoom(), { animate: true });
             if (typeof marker.openPopup === 'function') marker.openPopup();
-            console.log('MapGrid: opened popup for', matchKey);
         } catch (err) {
             console.error('MapGrid: error opening popup for', matchKey, err);
         }
     }, [selectedItemId, map]);
 
-    // TODO: make these functions in a utils file
     function getIcon(type) {
         switch (type) {
             case 'T':
@@ -64,6 +62,7 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
                 return CircleQuestionMark;
         }
     }
+
     function ItemCard(item) {
         if (item.id.startsWith('T')) {
             return <TruckCard truck={item} />;
@@ -106,7 +105,7 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
 
     const truckIcon = createCircleDivIcon(truckSvg, '#3b82f6');     // TODO: the color must be changed here based in the bin status
     const trashIcon = createCircleDivIcon(trashSvg, '#29ab87');
-    const depotIcon = createCircleDivIcon(trashSvg, '#e91e63');
+    const depotIcon = createCircleDivIcon(depotSvg, '#e91e63');
 
     return (
         <>
