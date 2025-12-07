@@ -112,10 +112,17 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
             {
             data.map((item, index) => {
                 const icon = getIcon(item.id.slice(0, 1));
+
+                if (!item.location || item.location.latitude === undefined || item.location.longitude === undefined) return null;
+
+                const latitude = item.location.latitude; 
+                const longitude = item.location.longitude;
+
+                if (latitude === undefined || longitude === undefined) return null;
                 return (
                     <Marker
                         key={`${item.id}-${index}`}
-                        position={[item.location.latitude, item.location.longitude]}
+                        position={[latitude, longitude]}
                         icon={icon}
                         ref={(marker) => {
                             if (marker) markerRefs.current[item.id] = marker;

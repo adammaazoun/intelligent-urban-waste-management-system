@@ -95,13 +95,15 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
         </div>
 
         {/* Add New Item */}
-        <button
-          className="w-full flex items-center gap-2 justify-center cursor-pointer mb-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-          onClick={() => setAddItemPopupState(!addItemPopupState)}
-        >
-          Add New {selectedItem}
-          <Plus />
-        </button>
+        {selectedItem?.toLowerCase() !== 'missions' && (
+          <button
+            className="w-full flex items-center gap-2 justify-center cursor-pointer mb-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+            onClick={() => setAddItemPopupState(!addItemPopupState)}
+          >
+            Add New {selectedItem}
+            <Plus />
+          </button>
+        )}
 
         {/* Search Input */}
         <div className="relative mb-5">

@@ -3,13 +3,24 @@ import apiCall from '../api/apiClient';
 import type { Bin } from '../types/Bin';
 import type { Truck } from '../types/Truck';
 import type { Depot } from '../types/Depot';
+import type { Mission } from '../types/Mission';
 
 interface UseDataFetcherProps {
     storageValue: string;
 }
 
+async function getAll() {
+  const [depotsData, binsData, trucksData] = await Promise.all([
+      apiCall<Depot[]>('/depots', 'GET'),
+      apiCall<Bin[]>('/bins', 'GET'),
+      apiCall<Truck[]>('/trucks', 'GET'),
+  ]);
+  return [...depotsData, ...binsData, ...trucksData]
+}
+
 const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
-    const [data, setData] = useState<(Bin | Truck | Depot)[]>([]);
+    const [data, setData] = useState<(Bin | Truck | Depot | Mission)[]>([]);
+    const [allLocationMissionRelatedData, setAllLocationData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -21,15 +32,15 @@ const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
             try {
                 if (!storageValue || storageValue.toLowerCase() === "all") {
                     // Fetch both APIs and combine results
-                    const [depotsData, binsData, trucksData] = await Promise.all([
-                        apiCall<Depot[]>('/depots', 'GET'),
-                        apiCall<Bin[]>('/bins', 'GET'),
-                        apiCall<Truck[]>('/trucks', 'GET'),
-                    ]);
-                    setData([...depotsData, ...binsData, ...trucksData]);
+                    const val = await getAll() 
+                    setData(val);
+                } else if (storageValue.toLowerCase() === "missions") {
+                    const missionsData = await apiCall<Mission[]>('/missions', 'GET');
+                    setData(missionsData);
+                    const val = await getAll() 
+                    setAllLocationData(val);
                 } else {
                     const result = await apiCall<(Bin | Truck | Depot)[]>(`/${storageValue.toLowerCase()}`, 'GET');
-                    console.log(result);
                     setData(result);
                 }
             } catch (error) {
@@ -44,7 +55,7 @@ const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
         fetchData();
     }, [storageValue]);
 
-    return { data, loading, error };
+    return { data, allLocationMissionRelatedData, loading, error };
 }
 
 export default useDataFetcher
