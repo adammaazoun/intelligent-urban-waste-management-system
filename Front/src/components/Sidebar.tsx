@@ -1,4 +1,4 @@
-import { FlagTriangleRight, Trash, Truck, Crosshair, ChevronLeft, ChevronRight } from 'lucide-react';
+import { FlagTriangleRight, Trash, Truck, Crosshair, ChevronLeft, ChevronRight, Warehouse } from 'lucide-react';
 
 interface SidebarProps {
   isExpanded: boolean;
@@ -15,6 +15,7 @@ export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevi
     { id: 'All', icon: FlagTriangleRight, label: 'All' },
     { id: 'Bins', icon: Trash, label: 'Bins' },
     { id: 'Trucks', icon: Truck, label: 'Trucks' },
+    { id: 'Depots', icon: Warehouse, label: 'Depots' },
     { id: 'Missions', icon: Crosshair, label: 'Missions' },
   ];
 
@@ -24,7 +25,7 @@ export default function Sidebar({ isExpanded = false, onExpnad, width, smallDevi
   }
 
   return (
-    <nav className={`relative bg-[var(--main-bg)] shadow-[0_0_2px_black] z-999 ${width} flex rounded-xl flex-col pb-4 justify-between gap-8 h-full transition-[width] duration-300`}>
+    <nav className={`relative bg-[var(--main-bg)] shadow-[0_0_2px_black] z-5 ${width} flex rounded-xl flex-col pb-4 justify-between gap-8 h-full transition-[width] duration-300`}>
         {/* logo */}
         <a className='px-1 ' href="/">
           <img className='h-14 w-14' src="./logoSmartBins.png" alt="" />

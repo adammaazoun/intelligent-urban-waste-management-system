@@ -10,8 +10,12 @@ export const getTruckStatusColor = (status: string) => {
 
 export const getStatusColor = (status: string) => {
     switch(status?.toLowerCase()) {
-        case 'normal': return 'text-green-700';
-        case 'damaged': return 'text-red-700';
+        case 'normal': 
+        case 'active': 
+            return 'text-green-700';
+        case 'damaged': 
+        case 'inactive': 
+            return 'text-red-700';
         case 'full': return 'text-red-700';
         default: return 'text-gray-700';
     }

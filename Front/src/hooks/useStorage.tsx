@@ -7,7 +7,6 @@ const useStorage = (key: string, val: string) => {
     });
 
     function setToStorage(key: string, value: string) {        
-        console.log("rendered");
         localStorage.setItem(key, value);
         setStorageValue(value);
     }
