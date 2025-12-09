@@ -1,4 +1,4 @@
-package com.example.projetJee.repository;
+package com.example.projetJee.model;
 
 import lombok.Data;
 

@@ -2,6 +2,7 @@ package com.example.projetJee.controller;
 
 import com.example.projetJee.model.SignupRequest;
 import com.example.projetJee.model.User;
+import com.example.projetJee.model.LoginRequest;
 import com.example.projetJee.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
+@CrossOrigin("*")
 public class UserController {
 
     @Autowired
@@ -27,8 +29,8 @@ public class UserController {
 
     // ------------------------- LOGIN -------------------------
     @PostMapping("/login")
-    public User login(@RequestBody User user) {
-        return userService.login(user.getUsername(), user.getPassword());
+    public User login(@RequestBody LoginRequest request) {
+        return userService.login(request.getEmail(), request.getPassword());
     }
 
     // ------------------------- GET USERS (admin) -------------------------

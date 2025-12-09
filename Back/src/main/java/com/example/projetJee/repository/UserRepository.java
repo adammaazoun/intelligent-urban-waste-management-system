@@ -11,5 +11,7 @@ public interface UserRepository extends MongoRepository<User, String> {
     boolean existsByUsername(String username);
 
     boolean existsByEmployeeId(String id);
+
+    Optional<User> findByEmail(String email);
 }
 

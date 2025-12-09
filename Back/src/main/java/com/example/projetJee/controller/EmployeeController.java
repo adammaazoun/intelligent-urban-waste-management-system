@@ -22,7 +22,7 @@ public class EmployeeController {
     @Autowired
     private EmployeeRepository employeeRepository;
 
-    @PostMapping("/admin/employees")
+    @PostMapping("/admin/create")
     public Employee createEmployeeByAdmin(@RequestBody Employee employee) {
         // Admin creates employee with all details
         return employeeRepository.save(employee);
