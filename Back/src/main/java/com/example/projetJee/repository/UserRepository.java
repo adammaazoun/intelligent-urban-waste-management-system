@@ -7,5 +7,11 @@ import java.util.Optional;
 
 public interface UserRepository extends MongoRepository<User, String> {
     Optional<User> findByUsername(String username);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmployeeId(String id);
+
+    Optional<User> findByEmail(String email);
 }
 
