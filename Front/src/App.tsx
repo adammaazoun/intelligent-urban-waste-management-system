@@ -132,7 +132,7 @@ function MainApp() {
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
 
-  const { data, allLocationMissionRelatedData, loading, error } = useDataFetcher({ storageValue });
+  const { data, allLocationMissionRelatedData } = useDataFetcher({ storageValue });
 
   function sidebarHandler() {
     if (smallDevice) return;
@@ -158,8 +158,6 @@ function MainApp() {
       setItemIdToStorage={setItemIdToStorage} 
       itemData={data} 
       allLocationMissionRelatedData={allLocationMissionRelatedData}
-      loading={loading} 
-      error={error}
       isPickingLocation={isPickingLocation}
       selectedLocation={selectedLocation}
       onLocationSelect={(lat: number, lng: number) => {
@@ -191,6 +189,10 @@ function MainApp() {
           selectedItemId={selectedItemId} 
           setItemIdToStorage={setItemIdToStorage} 
           data={data}
+          isPickingLocation={isPickingLocation}
+          setIsPickingLocation={setIsPickingLocation}
+          selectedLocation={selectedLocation}
+          setSelectedLocation={setSelectedLocation}
         />
       </div>
     </Map> 
