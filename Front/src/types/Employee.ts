@@ -1,7 +1,7 @@
 export interface Employee {
   id: string;
   fullName: string;
-  phone_number: number;
+  phone: string;
   email: string;
-  adresse: string;
+  address: string;
 }

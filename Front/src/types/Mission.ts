@@ -3,5 +3,6 @@ export interface Mission {
   destinationId: string;
   truckId: string;
   status: 'Queued' | 'In_Progress' | 'Completed' | 'Cancelled';
-  routeJson: any; 
+  employeeId: string;
+  routeJson: any;
 }
