@@ -10,9 +10,10 @@ interface BinFormProps {
   setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
   initItemData: Bin;
   setInitItemData: React.Dispatch<React.SetStateAction<Bin | null>>;
+  onRefresh?: () => void;
 }
 
-const BinForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: BinFormProps) => {
+const BinForm = ({ isEdit, setIsEdit, initItemData, setInitItemData, onRefresh }: BinFormProps) => {
   const { page, isTransitioning, handleNext, handleBack } = useFormNavigation(1);
 
   // Page 1 fields (bin details)
@@ -26,7 +27,7 @@ const BinForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: BinFormPr
 
   // Populate form fields if in edit mode
   useEffect(() => {
-    if (isEdit) {
+    if (isEdit && initItemData) {
       setType(initItemData.type);
       setStatus(initItemData.status || 'Active');
       if (initItemData.location) {
@@ -34,14 +35,15 @@ const BinForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: BinFormPr
         setSelectedLng(initItemData.location.longitude);
       }
     }
-  }, [isEdit]);
+  }, [isEdit, initItemData]);
 
   const { isLoading, submit } = useFormSubmit({
     endpoint: 'bins',
     isEdit,
     itemId: initItemData?.id,
     setIsEdit,
-    setInitItemData
+    setInitItemData,
+    onRefresh
   });
 
   const handleSubmit = async (e: React.FormEvent) => {

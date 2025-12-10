@@ -24,9 +24,10 @@ interface SidebarDataProps {
   selectedLocation: { lat: number; lng: number } | null;
   setSelectedLocation: React.Dispatch<React.SetStateAction<{ lat: number; lng: number } | null>>;
   role?: 'admin' | 'employee';
+  onRefresh?: () => void;
 }
 
-const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data, role }: SidebarDataProps) => {
+const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data, role, onRefresh }: SidebarDataProps) => {
 
   if (selectedItem.toLowerCase() === "all") {
     return null;
@@ -69,7 +70,12 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
     <>
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <DeleteDialog deleteConfirmId={deleteConfirmId} selectedItem={selectedItem} setDeleteConfirmId={setDeleteConfirmId} />
+        <DeleteDialog
+          deleteConfirmId={deleteConfirmId}
+          selectedItem={selectedItem}
+          setDeleteConfirmId={setDeleteConfirmId}
+          onRefresh={onRefresh}
+        />
       )}
 
       { /* TODO !! */}
@@ -88,7 +94,13 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
                 : 'Add Employee'
         }
       >
-        <FormComponent isEdit={isEdit} setIsEdit={setIsEdit} initItemData={initItemData} setInitItemData={setInitItemData} />
+        <FormComponent
+          isEdit={isEdit}
+          setIsEdit={setIsEdit}
+          initItemData={initItemData as any}
+          setInitItemData={setInitItemData as any}
+          onRefresh={onRefresh}
+        />
       </AddItem>
       <div
         className={`
@@ -142,6 +154,7 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
           setInitItemData={setInitItemData}
           setDeleteConfirmId={setDeleteConfirmId}
           role={role}
+          onRefresh={onRefresh}
         />
       </div>
     </>

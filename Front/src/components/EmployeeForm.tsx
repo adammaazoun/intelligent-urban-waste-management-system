@@ -8,9 +8,10 @@ interface EmployeeFormProps {
     setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
     initItemData: Employee;
     setInitItemData: React.Dispatch<React.SetStateAction<Employee | null>>;
+    onRefresh?: () => void;
 }
 
-const EmployeeForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: EmployeeFormProps) => {
+const EmployeeForm = ({ isEdit, setIsEdit, initItemData, setInitItemData, onRefresh }: EmployeeFormProps) => {
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
@@ -31,7 +32,8 @@ const EmployeeForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: Empl
         isEdit,
         itemId: initItemData?.id,
         setIsEdit,
-        setInitItemData
+        setInitItemData,
+        onRefresh
     });
 
     const handleSubmit = async (e: React.FormEvent) => {

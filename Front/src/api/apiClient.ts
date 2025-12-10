@@ -18,7 +18,6 @@ const apiCall = async <T, D = unknown>(
         'Content-Type': 'application/json',
       },
     });
-    console.log("API endpoit:", endpoint);
     return response.data;
   } catch (error) {
     const message = axios.isAxiosError(error)

@@ -8,6 +8,7 @@ import type { Employee } from '../types/Employee';
 
 interface UseDataFetcherProps {
     storageValue: string;
+    refreshTrigger?: number;
 }
 
 async function getAll() {
@@ -19,7 +20,7 @@ async function getAll() {
     return [...depotsData, ...binsData, ...trucksData]
 }
 
-const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
+const useDataFetcher = ({ storageValue, refreshTrigger = 0 }: UseDataFetcherProps) => {
     const [data, setData] = useState<(Bin | Truck | Depot | Mission | Employee)[]>([]);
     const [allLocationMissionRelatedData, setAllLocationData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -54,7 +55,7 @@ const useDataFetcher = ({ storageValue }: UseDataFetcherProps) => {
         };
 
         fetchData();
-    }, [storageValue]);
+    }, [storageValue, refreshTrigger]);
 
     return { data, allLocationMissionRelatedData, loading, error };
 }

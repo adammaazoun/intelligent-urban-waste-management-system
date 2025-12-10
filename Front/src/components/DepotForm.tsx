@@ -5,14 +5,15 @@ import useFormNavigation from '../hooks/useFormNavigation';
 import type { Depot } from '../types/Depot';
 import { useFormSubmit } from '../hooks/handleSubmitItem';
 
-interface TruckFormProps {
+interface DepotFormProps {
   isEdit: boolean;
   setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
   initItemData: Depot;
   setInitItemData: React.Dispatch<React.SetStateAction<Depot | null>>;
+  onRefresh?: () => void;
 }
 
-const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFormProps) => {
+const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData, onRefresh }: DepotFormProps) => {
   const { page, isTransitioning, handleNext, handleBack } = useFormNavigation(1);
 
   // Page 1 fields (bin details)
@@ -27,7 +28,7 @@ const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
 
   // Populate form fields if in edit mode
   useEffect(() => {
-    if (isEdit) {
+    if (isEdit && initItemData) {
       setCapacity(initItemData.capacity);
       setName(initItemData.name);
       setStatus(initItemData.status);
@@ -36,14 +37,15 @@ const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
         setSelectedLng(initItemData.location.longitude);
       }
     }
-  }, [isEdit]);
+  }, [isEdit, initItemData]);
 
   const { isLoading, submit } = useFormSubmit({
     endpoint: 'depots',
     isEdit,
     itemId: initItemData?.id,
     setIsEdit,
-    setInitItemData
+    setInitItemData,
+    onRefresh
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -75,8 +77,8 @@ const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
       {/* --- PAGE 1: Details --- */}
       <div
         className={`transition-all duration-300 ease-in-out ${page === 1 && !isTransitioning
-            ? 'opacity-100 translate-x-0 relative'
-            : 'opacity-0 -translate-x-full absolute top-0 left-0 w-full'
+          ? 'opacity-100 translate-x-0 relative'
+          : 'opacity-0 -translate-x-full absolute top-0 left-0 w-full'
           }`}
       >
         <div className="space-y-4 p-1">
@@ -132,8 +134,8 @@ const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
       {/* --- PAGE 2: Location --- */}
       <div
         className={`flex flex-col h-full transition-all duration-300 ease-in-out ${page === 2 && !isTransitioning
-            ? 'opacity-100 translate-x-0 relative'
-            : 'opacity-0 translate-x-full absolute top-0 left-0 w-full'
+          ? 'opacity-100 translate-x-0 relative'
+          : 'opacity-0 translate-x-full absolute top-0 left-0 w-full'
           }`}
       >
         <div className="space-y-4 p-1">

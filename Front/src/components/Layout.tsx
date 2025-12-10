@@ -2,10 +2,9 @@ import { useState, useEffect, useMemo } from 'react';
 import Sidebar from './Sidebar';
 import SidebarData from './SidebarData';
 import Map from './map/Map';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, LogOut } from 'lucide-react';
 import useStorage from '../hooks/useStorage';
 import useDataFetcher from '../hooks/useDataFetcher';
-import { LogOut } from 'lucide-react';
 
 interface LayoutProps {
     role: 'admin' | 'employee';
@@ -22,13 +21,25 @@ function Layout({ role }: LayoutProps) {
     const [isPickingLocation, setIsPickingLocation] = useState(false);
     const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
 
-    const { data: rawData, allLocationMissionRelatedData, loading, error } = useDataFetcher({ storageValue: role === 'employee' ? 'Missions' : storageValue });
+    const [refreshKey, setRefreshKey] = useState(0);
 
-    // todo: delete this
+    const { data: rawData, allLocationMissionRelatedData, loading, error } = useDataFetcher({
+        storageValue: role === 'employee' ? 'Missions' : storageValue,
+        refreshTrigger: refreshKey
+    });
+
+    const triggerRefresh = () => setRefreshKey(old => old + 1);
+
     const data = useMemo(() => {
         if (role === 'employee') {
-            const STATIC_EMPLOYEE_ID = 'E004';
-            return rawData.filter((item: any) => item.employeeId === STATIC_EMPLOYEE_ID);
+            const userStr = localStorage.getItem('user');
+            const user = userStr ? JSON.parse(userStr) : null;
+            // Assuming the backend provides employeeId in the user object or we use the user's ID if mapped.
+            // Based on previous discussions, User model has employeeId.
+            const employeeId = user?.employeeId || user?.id || '';
+
+            // If the item has employeeId (like Mission), filter by it.
+            return rawData.filter((item: any) => item.employeeId === employeeId);
         }
         return rawData;
     }, [rawData, role]);
@@ -49,9 +60,6 @@ function Layout({ role }: LayoutProps) {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
-
-    // Filter Sidebar links based on role
-    // We need to pass the role to Sidebar to filter links
 
     return (
         <>
@@ -108,13 +116,15 @@ function Layout({ role }: LayoutProps) {
                         selectedLocation={selectedLocation}
                         setSelectedLocation={setSelectedLocation}
                         role={role}
+                        onRefresh={triggerRefresh}
                     />
                 </div>
             </Map>
-            <div>
+            <div >
                 <button
                     className="absolute cursor-pointer z-99999 top-4 right-3 p-2 bg-white rounded-full shadow-lg"
                     onClick={() => {
+                        localStorage.removeItem('user');
                         window.location.href = '/login';
                     }}
                     aria-label="Log out"

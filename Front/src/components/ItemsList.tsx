@@ -12,9 +12,10 @@ interface ItemsListProps {
   setInitItemData: React.Dispatch<React.SetStateAction<any>>;
   setDeleteConfirmId: React.Dispatch<React.SetStateAction<string | null>>;
   role?: 'admin' | 'employee';
+  onRefresh?: () => void;
 }
 
-const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredData = [], setAddItemPopupState, setIsEdit, setInitItemData, setDeleteConfirmId, role }: ItemsListProps) => {
+const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredData = [], setAddItemPopupState, setIsEdit, setInitItemData, setDeleteConfirmId, role, onRefresh }: ItemsListProps) => {
 
   const getStatusDotColor = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -28,8 +29,10 @@ const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredD
       case 'maintenance':
       case 'inactive':
       case 'cancelled':
+      case 'offline':
         return 'bg-red-500';
       case 'queued':
+      case 'busy':
         return 'bg-yellow-500';
       default:
         return 'bg-gray-500';
@@ -42,14 +45,15 @@ const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredD
       case 'available':
       case 'in_progress':
       case 'collecting':
-          return 'text-green-500';
+        return 'text-green-500';
       case 'completed':
         return 'text-blue-500';
       case 'maintenance':
       case 'inactive':
       case 'cancelled':
-      case 'busy':
+      case 'offline':
         return 'text-red-500';
+      case 'busy':
       case 'queued':
         return 'text-yellow-500';
       default:
@@ -64,10 +68,13 @@ const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredD
     try {
       if (confirm('Start this mission?')) {
         // Prepare for socket base and update status
-        await apiCall(`/missions/${missionId}/status`, 'PUT', { status: 'In_Progress' });
-        // Ideally trigger a refresh here. For now, we rely on the user navigating or a polling mechanism (not implemented yet).
-        // Since we cannot easily force reload from here without context, we might reload the page or just let it be.
-        window.location.reload();
+        await apiCall(`/missions/${missionId}`, 'PUT', { status: 'In_Progress' });
+        // Ideally trigger a refresh here. 
+        if (onRefresh) {
+          onRefresh();
+        } else {
+          window.location.reload();
+        }
       }
     } catch (error) {
       console.error("Failed to start mission:", error);

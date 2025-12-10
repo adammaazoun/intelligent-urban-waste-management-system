@@ -8,9 +8,10 @@ interface TruckFormProps {
   setIsEdit: React.Dispatch<React.SetStateAction<boolean>>;
   initItemData: Truck;
   setInitItemData: React.Dispatch<React.SetStateAction<Truck | null>>;
+  onRefresh?: () => void;
 }
 
-const TruckForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFormProps) => {
+const TruckForm = ({ isEdit, setIsEdit, initItemData, setInitItemData, onRefresh }: TruckFormProps) => {
   // Page 1 fields (truck details)
   const [capacity, setCapacity] = useState(0);
   const [status, setStatus] = useState('Available');
@@ -21,15 +22,11 @@ const TruckForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
 
   // Populate form fields if in edit mode
   useEffect(() => {
-    if (isEdit) {
+    if (isEdit && initItemData) {
       setCapacity(initItemData.capacity);
       setStatus(initItemData.status);
-      // if (initItemData.location) {
-      //   setSelectedLat(initItemData.location.latitude);
-      //   setSelectedLng(initItemData.location.longitude);
-      // }
     }
-  }, [isEdit]);
+  }, [isEdit, initItemData]);
 
 
   const { isLoading, submit } = useFormSubmit({
@@ -37,7 +34,8 @@ const TruckForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
     isEdit,
     itemId: initItemData?.id,
     setIsEdit,
-    setInitItemData
+    setInitItemData,
+    onRefresh
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -89,9 +87,10 @@ const TruckForm = ({ isEdit, setIsEdit, initItemData, setInitItemData }: TruckFo
             onChange={(e) => setStatus(e.target.value)}
             className="w-full bg-white text-gray-900 border-2 border-gray-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
           >
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
+            <option value="Available">Available</option>
+            <option value="Busy">Busy</option>
             <option value="Maintenance">Maintenance</option>
+            <option value="Offline">Offline</option>
           </select>
         </div>
 

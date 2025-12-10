@@ -8,21 +8,32 @@ import SignUpPage from './pages/SignUpPage';
 function App() {
   const [user, setUser] = useState<any>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Check if user is already logged in (from localStorage)
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      setIsAuthenticated(true);
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        setIsAuthenticated(true);
+      } catch (e) {
+        console.error("Failed to parse user from local storage", e);
+        localStorage.removeItem('user');
+      }
     }
+    setIsLoading(false);
   }, []);
 
   const handleLogin = (loggedInUser: any) => {
     setUser(loggedInUser);
     setIsAuthenticated(true);
   };
+
+  if (isLoading) {
+    return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
+  }
 
   return (
     <BrowserRouter>
@@ -31,21 +42,13 @@ function App() {
         <Route
           path="/login"
           element={
-            isAuthenticated ? (
-              user?.role === 'ADMIN' ? (
-                <Navigate to="/admin" />
-              ) : (
-                <Navigate to="/employee" />
-              )
-            ) : (
               <LoginWrapper onLogin={handleLogin} />
-            )
           }
         />
         <Route
           path="/signup"
           element={
-            isAuthenticated ? <Navigate to="/login" /> : <SignUpWrapper />
+            <SignUpWrapper />
           }
         />
 
