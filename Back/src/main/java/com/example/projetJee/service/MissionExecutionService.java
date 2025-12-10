@@ -1,14 +1,8 @@
 package com.example.projetJee.service;
 
 
-import com.example.projetJee.model.Bin;
-import com.example.projetJee.model.Depot;
-import com.example.projetJee.model.Mission;
-import com.example.projetJee.model.Truck;
-import com.example.projetJee.repository.BinRepository;
-import com.example.projetJee.repository.DepotRepository;
-import com.example.projetJee.repository.MissionRepository;
-import com.example.projetJee.repository.TruckRepository;
+import com.example.projetJee.model.*;
+import com.example.projetJee.repository.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +32,9 @@ public class MissionExecutionService {
     private final DepotRepository depotRepository;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
+    private final EmployeeRepository employeeRepository;
+    private final NotificationService notificationService;
+
 
 
     public MissionExecutionService(
@@ -45,12 +42,14 @@ public class MissionExecutionService {
             MissionRepository missionRepository,
             TruckRepository truckRepository,
             BinRepository binRepository,
-            DepotRepository depotRepository) {
+            DepotRepository depotRepository, EmployeeRepository employeeRepository, NotificationService notificationService) {
         this.osrmService = osrmService;
         this.missionRepository = missionRepository;
         this.truckRepository = truckRepository;
         this.binRepository = binRepository;
         this.depotRepository = depotRepository;
+        this.employeeRepository = employeeRepository;
+        this.notificationService = notificationService;
         this.httpClient = HttpClient.newHttpClient();
         this.objectMapper = new ObjectMapper();
     }
@@ -262,6 +261,13 @@ public class MissionExecutionService {
 
         missionRepository.save(mission);
 
+        Employee employee = employeeRepository
+                .findById(mission.getEmployeeId())
+                .orElse(null);
+
+        if (employee != null) {
+            notificationService.notifyMissionCompleted(mission, employee);
+        }
 
 
 
