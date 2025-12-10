@@ -15,7 +15,7 @@ public class Bin {
     private String type;
     private Float fillLevel;
     private Location location;
-    private String status;
+    private String status;  // Active, Inactive, Maintenance
     private Instant lastUpdate;
     private Boolean needCollection;
 }

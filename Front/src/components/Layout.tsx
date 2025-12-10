@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from 'react';
 import Sidebar from './Sidebar';
 import SidebarData from './SidebarData';
@@ -108,6 +107,7 @@ function Layout({ role }: LayoutProps) {
                         setIsPickingLocation={setIsPickingLocation}
                         selectedLocation={selectedLocation}
                         setSelectedLocation={setSelectedLocation}
+                        role={role}
                     />
                 </div>
             </Map>

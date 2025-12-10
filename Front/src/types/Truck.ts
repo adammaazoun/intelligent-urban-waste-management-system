@@ -7,5 +7,6 @@ export interface Truck {
   capacity: number; // percentage (0-100)
   lastUpdate: string; // ISO date string
   location: Location;
+  depotId: string;
   team: Employee[];
 }

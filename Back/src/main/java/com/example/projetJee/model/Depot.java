@@ -15,6 +15,6 @@ public class Depot {
     private String name;
     private Location location;
     private Integer capacity; // Maximum number of trucks
-    private String status; // ACTIVE, INACTIVE, MAINTENANCE
+    private String status; // Active, Inactive, Maintenance
     private Date lastUpdate;
 }

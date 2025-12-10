@@ -23,9 +23,10 @@ interface SidebarDataProps {
   setIsPickingLocation: React.Dispatch<React.SetStateAction<boolean>>;
   selectedLocation: { lat: number; lng: number } | null;
   setSelectedLocation: React.Dispatch<React.SetStateAction<{ lat: number; lng: number } | null>>;
+  role?: 'admin' | 'employee';
 }
 
-const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data }: SidebarDataProps) => {
+const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data, role }: SidebarDataProps) => {
 
   if (selectedItem.toLowerCase() === "all") {
     return null;
@@ -108,7 +109,7 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
         </div>
 
         {/* Add New Item */}
-        {selectedItem?.toLowerCase() !== 'missions' && (
+        {(selectedItem?.toLowerCase() !== 'missions' && role !== 'employee') && (
           <button
             className="w-full flex items-center gap-2 justify-center cursor-pointer mb-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
             onClick={() => setAddItemPopupState(!addItemPopupState)}
@@ -140,6 +141,7 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
           setIsEdit={setIsEdit}
           setInitItemData={setInitItemData}
           setDeleteConfirmId={setDeleteConfirmId}
+          role={role}
         />
       </div>
     </>
