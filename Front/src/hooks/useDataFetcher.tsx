@@ -43,7 +43,13 @@ const useDataFetcher = ({ storageValue, refreshTrigger = 0 }: UseDataFetcherProp
                     setAllLocationData(val);
                 } else {
                     const result = await apiCall<(Bin | Truck | Depot | Employee)[]>(`/${storageValue.toLowerCase()}`, 'GET');
-                    setData(result);
+                    // sort missions by creation data so they can be seen sorted in the sidebar
+                    const sorted = [...result].sort((a: any, b: any) => {
+                        const ad = a?.date || a?.LocalDateTime || 0;
+                        const bd = b?.date || b?.LocalDateTime || 0;
+                        return new Date(bd).getTime() - new Date(ad).getTime();
+                    });
+                    setData(sorted);
                 }
             } catch (error) {
                 const errorMessage = error instanceof Error ? error.message : "Failed to fetch data";

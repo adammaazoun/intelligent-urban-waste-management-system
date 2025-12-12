@@ -4,6 +4,7 @@ import MapIconsGenerator from './MapIconsGenerator';
 import DraggableMarker from './DraggableMarker';
 import MissionRouteLayer from './MissionRouteLayer.jsx';
 import React, { useMemo } from 'react';
+import useLiveTruck from './useLiveTruck';
 
 // Custom hook for map clicks during location picking
 const LocationPickerEvents = ({ onLocationSelect, isPickingLocation }) => {
@@ -28,6 +29,8 @@ const Map = ({ children, selectedItem, selectedItemId, setItemIdToStorage, itemD
     return itemData.find(m => m._id === selectedItemId || m.id === selectedItemId);
   }, [selectedItem, itemData, selectedItemId]);
 
+  const liveTruck = useLiveTruck(activeMission?.truckId);
+
   // 2. Filter the location data to get only the relevant markers (Truck and Destination)
   const missionMarkers = useMemo(() => {
     if (!activeMission || !allLocationMissionRelatedData) return [];
@@ -36,13 +39,24 @@ const Map = ({ children, selectedItem, selectedItemId, setItemIdToStorage, itemD
     const destinationId = activeMission.destinationId;
     
     // Filter the complete list of locations (Trucks, Bins, Depots)
-    return allLocationMissionRelatedData.filter(item => 
+    const filtered = allLocationMissionRelatedData.filter(item => 
         // We assume items in allLocationData have a unique ID field (id or _id)
         item.id === truckId || item._id === truckId ||
         item.id === destinationId || item._id === destinationId
     );
-  }, [activeMission, allLocationMissionRelatedData]);
 
+    // If we have a live truck update, apply it to the filtered marker list
+    if (liveTruck && (liveTruck.id === truckId || liveTruck._id === truckId)) {
+      return filtered.map((item) => {
+        if (item.id === truckId || item._id === truckId) {
+          return { ...item, ...liveTruck, location: liveTruck.location || item.location };
+        }
+        return item;
+      });
+    }
+
+    return filtered;
+  }, [activeMission, allLocationMissionRelatedData, liveTruck]);
 
   return (
     <div className="w-[100vw] h-[100vh]">

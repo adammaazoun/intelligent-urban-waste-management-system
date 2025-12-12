@@ -68,7 +68,7 @@ const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredD
     try {
       if (confirm('Start this mission?')) {
         // Prepare for socket base and update status
-        await apiCall(`/missions/${missionId}`, 'PUT', { status: 'In_Progress' });
+        await apiCall(`/missions/${missionId}/execute`, 'POST');
         // Ideally trigger a refresh here. 
         if (onRefresh) {
           onRefresh();
@@ -97,7 +97,7 @@ const ItemsList = ({ selectedItem, selectedItemId, setItemIdToStorage, filteredD
           {/* Action Buttons - Appears on Hover */}
           <div className='space-x-1 absolute top-1 right-1 opacity-0 group-hover:opacity-100 z-10'>
             {selectedItem.toLowerCase() === 'missions' && role === 'employee' ? (
-              ele.status === 'Queued' && (
+              String(ele.status).toLowerCase() === 'queued' && (
                 <button
                   onClick={(e) => handleStartMission(e, ele.id)}
                   className="p-2 rounded-lg bg-green-50 text-green-600 transition-opacity hover:bg-green-100"

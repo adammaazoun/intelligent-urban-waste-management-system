@@ -130,7 +130,7 @@ function Layout({ role }: LayoutProps) {
                     aria-label="Log out"
                     title="Log out"
                 >
-                    <LogOut size={22} color="gray" />
+                    <LogOut size={22} color="#555" />
                 </button>
             </div>
         </>

@@ -42,7 +42,7 @@ function App() {
         <Route
           path="/login"
           element={
-              <LoginWrapper onLogin={handleLogin} />
+            <LoginWrapper onLogin={handleLogin} />
           }
         />
         <Route
@@ -51,20 +51,7 @@ function App() {
             <SignUpWrapper />
           }
         />
-
         {/* Protected routes */}
-        {/* <Route
-          path="/admin"
-          element={
-            <AdminPage />
-          }
-        />
-        <Route
-          path="/employee"
-          element={
-            <EmployeePage />
-          }
-        /> */}
         <Route
           path="/admin"
           element={
