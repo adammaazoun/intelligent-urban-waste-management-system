@@ -14,22 +14,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-
 import java.net.URI;
+import java.net.ConnectException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.nio.channels.ClosedChannelException;
 import java.util.*;
-
 
 @Service
 public class MissionExecutionService {
 
-
     @Value("${fastapi.url:http://localhost:8000/mission}")
     private String fastApiUrl;
-
 
     private final OSRMService osrmService;
     private final MissionRepository missionRepository;
@@ -38,7 +37,6 @@ public class MissionExecutionService {
     private final DepotRepository depotRepository;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
-
 
     public MissionExecutionService(
             OSRMService osrmService,
@@ -55,6 +53,17 @@ public class MissionExecutionService {
         this.objectMapper = new ObjectMapper();
     }
 
+    private static String normalizeStatus(String status) {
+        return status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private static String normalizeId(String id) {
+        return id == null ? "" : id.trim();
+    }
+
+    private static String normalizePrefix(String id) {
+        return id == null ? "" : id.trim().toUpperCase(Locale.ROOT);
+    }
 
     /**
      * Process the next queued mission for a truck
@@ -65,23 +74,23 @@ public class MissionExecutionService {
         Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new RuntimeException("Mission not found: " + missionId));
 
-
         // Validate mission status
-        if (!mission.getStatus().equals("QUEUED")) {
-            throw new RuntimeException("Mission must be in QUEUED status to execute. Current status: " + mission.getStatus());
+        String missionStatus = mission.getStatus();
+        String normalizedMissionStatus = normalizeStatus(missionStatus);
+        if (!"QUEUED".equals(normalizedMissionStatus)) {
+            throw new RuntimeException("Mission must be in QUEUED status to execute. Current status: " + missionStatus);
         }
-
 
         // Fetch the assigned truck
         Truck truck = truckRepository.findById(mission.getTruckId())
                 .orElseThrow(() -> new RuntimeException("Truck not found: " + mission.getTruckId()));
 
-
         // Check if truck is available
-        if (!truck.getStatus().equals("AVAILABLE")) {
-            throw new RuntimeException("Truck " + truck.getId() + " is not available. Current status: " + truck.getStatus());
+        String truckStatus = truck.getStatus();
+        String normalizedTruckStatus = normalizeStatus(truckStatus);
+        if (!"AVAILABLE".equals(normalizedTruckStatus)) {
+            throw new RuntimeException("Truck " + truck.getId() + " is not available. Current status: " + truckStatus);
         }
-
 
         try {
             // Check mission type based on destinationId prefix
@@ -93,81 +102,31 @@ public class MissionExecutionService {
                 throw new RuntimeException("Invalid destinationId format: " + mission.getDestinationId());
             }
 
-
             return mission;
-
 
         } catch (Exception e) {
             System.err.println("Failed to execute mission: " + e.getMessage());
             e.printStackTrace();
 
-
             // Mark mission as failed
             mission.setStatus("FAILED");
             missionRepository.save(mission);
 
-
             throw new RuntimeException("Mission execution failed: " + e.getMessage(), e);
         }
     }
-//    public void processNextMission(String truckId) {
-//        Truck truck = truckRepository.findById(truckId)
-//                .orElseThrow(() -> new RuntimeException("Truck not found: " + truckId));
-//
-//        // Check if truck is already busy with a mission
-//        Optional<Object> currentMission = missionRepository.findFirstByTruckIdAndStatusOrderByDateAsc(
-//                truckId, "IN_PROGRESS");
-//
-//        if (currentMission.isPresent()) {
-//            System.out.println("Truck " + truckId + " is already busy with mission");
-//            return;
-//        }
-//
-//        // Get the oldest queued mission for this truck
-//        Optional<Object> nextMissionOpt = missionRepository.findFirstByTruckIdAndStatusOrderByDateAsc(
-//                truckId, "QUEUED");
-//
-//        if (nextMissionOpt.isEmpty()) {
-//            System.out.println("No queued missions for truck: " + truckId);
-//            truck.setStatus("AVAILABLE");
-//            truckRepository.save(truck);
-//            return;
-//        }
-//
-//        Mission mission = (Mission) nextMissionOpt.get();
-//
-//        try {
-//            // Check mission type based on destinationId prefix
-//            if (isDepotReturnMission(mission)) {
-//                processDepotReturnMission(truck, mission);
-//            } else if (isBinCollectionMission(mission)) {
-//                processBinCollectionMission(truck, mission);
-//            } else {
-//                throw new RuntimeException("Invalid destinationId format: " + mission.getDestinationId());
-//            }
-//
-//        } catch (Exception e) {
-//            System.err.println("Failed to process mission: " + e.getMessage());
-//            e.printStackTrace();
-//
-//            mission.setStatus("FAILED");
-//            missionRepository.save(mission);
-//        }
-//    }
-
 
     /**
      * Process a bin collection mission
      */
     private void processBinCollectionMission(Truck truck, Mission mission) throws Exception {
-        if (mission.getDestinationId() == null || !mission.getDestinationId().startsWith("B")) {
+        String destinationId = normalizeId(mission.getDestinationId());
+        if (destinationId.isEmpty() || !normalizePrefix(destinationId).startsWith("B")) {
             throw new RuntimeException("Invalid bin destination: " + mission.getDestinationId());
         }
 
-
-        Bin bin = binRepository.findById(mission.getDestinationId())
-                .orElseThrow(() -> new RuntimeException("Bin not found: " + mission.getDestinationId()));
-
+        Bin bin = binRepository.findById(destinationId)
+                .orElseThrow(() -> new RuntimeException("Bin not found: " + destinationId));
 
         // Generate route based on CURRENT truck location
         String routeJson = osrmService.getRoute(
@@ -177,41 +136,34 @@ public class MissionExecutionService {
                 bin.getLocation().getLatitude()
         );
 
-
         // Update mission with the new route
         mission.setRouteJson(routeJson);
 
-
         // Send mission to ROS robot
         sendMissionToRobot(mission);
-
 
         // Update mission status
         mission.setStatus("IN_PROGRESS");
         missionRepository.save(mission);
 
-
         // Update truck status
         truck.setStatus("BUSY");
         truckRepository.save(truck);
 
-
         System.out.println("Bin collection mission " + mission.getId() + " sent to truck " + truck.getId());
     }
-
 
     /**
      * Process a depot return mission
      */
     private void processDepotReturnMission(Truck truck, Mission mission) throws Exception {
-        if (mission.getDestinationId() == null || !mission.getDestinationId().startsWith("D")) {
+        String destinationId = normalizeId(mission.getDestinationId());
+        if (destinationId.isEmpty() || !normalizePrefix(destinationId).startsWith("D")) {
             throw new RuntimeException("Invalid depot destination: " + mission.getDestinationId());
         }
 
-
-        Depot depot = depotRepository.findById(mission.getDestinationId())
-                .orElseThrow(() -> new RuntimeException("Depot not found: " + mission.getDestinationId()));
-
+        Depot depot = depotRepository.findById(destinationId)
+                .orElseThrow(() -> new RuntimeException("Depot not found: " + destinationId));
 
         // Generate route from current location back to depot
         String routeJson = osrmService.getRoute(
@@ -221,28 +173,22 @@ public class MissionExecutionService {
                 depot.getLocation().getLatitude()
         );
 
-
         // Update mission with the route
         mission.setRouteJson(routeJson);
 
-
         // Send mission to ROS robot
         sendMissionToRobot(mission);
-
 
         // Update mission status
         mission.setStatus("IN_PROGRESS");
         missionRepository.save(mission);
 
-
         // Update truck status
         truck.setStatus("RETURNING_TO_DEPOT");
         truckRepository.save(truck);
 
-
         System.out.println("Depot return mission " + mission.getId() + " sent to truck " + truck.getId());
     }
-
 
     /**
      * Mark mission as completed and process next mission
@@ -251,47 +197,32 @@ public class MissionExecutionService {
         Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new RuntimeException("Mission not found: " + missionId));
 
-
         Truck truck = truckRepository.findById(mission.getTruckId())
                 .orElseThrow(() -> new RuntimeException("Truck not found: " + mission.getTruckId()));
-
 
         // Update mission status
         mission.setStatus("COMPLETED");
 
-
         missionRepository.save(mission);
-
-
-
 
         truck.setStatus("AVAILABLE");
         truckRepository.save(truck);
         System.out.println("Mission " + missionId + " completed");
-
-
-
-
     }
-
 
     /**
-     * Create and queue a depot return mission (internal helper)
+     * Check if a mission is a depot return mission
      */
-
-
     private boolean isDepotReturnMission(Mission mission) {
-        return mission.getDestinationId() != null && mission.getDestinationId().startsWith("D");
+        return normalizePrefix(mission.getDestinationId()).startsWith("D");
     }
-
 
     /**
      * Check if a mission is a bin collection mission
      */
     private boolean isBinCollectionMission(Mission mission) {
-        return mission.getDestinationId() != null && mission.getDestinationId().startsWith("B");
+        return normalizePrefix(mission.getDestinationId()).startsWith("B");
     }
-
 
     /**
      * Send mission to ROS robot via FastAPI
@@ -299,34 +230,33 @@ public class MissionExecutionService {
     private void sendMissionToRobot(Mission mission) throws Exception {
         List<Map<String, Double>> waypoints = extractWaypoints(mission.getRouteJson());
 
-
         Map<String, Object> payload = new HashMap<>();
         payload.put("missionId", mission.getId());
         payload.put("path", waypoints);
 
-
         String jsonPayload = objectMapper.writeValueAsString(payload);
         System.out.println("Sending to FastAPI: " + jsonPayload);
-
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(fastApiUrl))
                 .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(20))
                 .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
                 .build();
 
-
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
+        HttpResponse<String> response;
+        try {
+            response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (ConnectException | ClosedChannelException e) {
+            throw new RuntimeException("Failed to connect to FastAPI/ROS bridge at: " + fastApiUrl, e);
+        }
 
         if (response.statusCode() != 200) {
             throw new RuntimeException("FastAPI returned error: " + response.body());
         }
 
-
         System.out.println("FastAPI response: " + response.body());
     }
-
 
     /**
      * Extract waypoints from OSRM route JSON
@@ -337,11 +267,9 @@ public class MissionExecutionService {
             JsonNode root = objectMapper.readTree(routeJson);
             JsonNode routes = root.path("routes");
 
-
             if (routes.isArray() && routes.size() > 0) {
                 JsonNode geometry = routes.get(0).path("geometry");
                 JsonNode coordinates = geometry.path("coordinates");
-
 
                 if (coordinates.isArray()) {
                     for (JsonNode coord : coordinates) {
@@ -359,12 +287,6 @@ public class MissionExecutionService {
         return waypoints;
     }
 }
-/**
- * Cancel a mission
- */
-//    public void cancelMission(String missionId) {
-//        Mission mission = missionRepository.findById(missionId)
-//                .orElseThrow(() -> new RuntimeException("Mission not found: " + missionId));
 //
 //        String truckId = mission.getTruckId();
 //
