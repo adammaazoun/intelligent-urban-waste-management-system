@@ -5,19 +5,21 @@ interface UseFormSubmitProps {
   isEdit: boolean;
   itemId?: string | number;     // The ID to update (if editing)
   setIsEdit: (val: boolean) => void;
-  setInitItemData: (val: null) => void;
+  setInitItemData: (val: any) => void;
+  onRefresh?: () => void;
 }
 
-export const useFormSubmit = ({ 
-  endpoint, 
-  isEdit, 
-  itemId, 
-  setIsEdit, 
-  setInitItemData 
+export const useFormSubmit = ({
+  endpoint,
+  isEdit,
+  itemId,
+  setIsEdit,
+  setInitItemData,
+  onRefresh
 }: UseFormSubmitProps) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const submit = async <T>(payload: T, onSuccessReset: () => void) => {
+  const submit = async <T,>(payload: T, onSuccessReset: () => void) => {
     setIsLoading(true);
     try {
       // 1. Construct URL and Method
@@ -34,13 +36,17 @@ export const useFormSubmit = ({
       // 3. Handle Result
       if (response.ok) {
         alert(`${endpoint.slice(0, -1)} saved successfully!`); // e.g. "truck saved"
-        
+
         // Run the specific form field resets passed from the component
-        onSuccessReset(); 
-        
+        onSuccessReset();
+
         // Run the global state resets
         setIsEdit(false);
         setInitItemData(null);
+
+        if (onRefresh) {
+          onRefresh();
+        }
       } else {
         console.error(`Error saving ${endpoint}:`, response.statusText);
         alert(`Error saving ${endpoint}. Please try again.`);

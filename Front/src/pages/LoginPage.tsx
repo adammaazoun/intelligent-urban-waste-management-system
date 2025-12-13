@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Trash2, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { baseURL } from '../api/apiClient';
 
 interface LoginPageProps {
   onSwitchToSignUp: () => void;
@@ -20,7 +21,7 @@ export default function LoginPage({ onSwitchToSignUp, onLogin }: LoginPageProps)
 
     try {
       // Adjust the URL to match your Spring backend endpoint
-      const response = await fetch('http://localhost:9090/api/users/login', {
+      const response = await fetch(`${baseURL}/users/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

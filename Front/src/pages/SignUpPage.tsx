@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { Trash2, Mail, Lock, Eye, EyeOff, AlertCircle, User } from 'lucide-react';
+import { baseURL } from '../api/apiClient';
 
 interface SignUpPageProps {
   onSwitchToLogin: () => void;
@@ -27,9 +28,9 @@ export default function SignUpPage({ onSwitchToLogin }: SignUpPageProps) {
     e.preventDefault();
     setError('');
     setLoading(true);
-    
+
     try {
-      await axios.post('http://localhost:9090/api/users/signup', formData);
+      await axios.post(`${baseURL}/users/signup`, formData);
       alert('Account created successfully! Please login.');
       onSwitchToLogin();
     } catch (err: any) {

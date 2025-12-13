@@ -4,10 +4,12 @@ import AddItem from './AddItem';
 import TruckForm from './TruckForm';
 import BinForm from './BinForm';
 import DepotForm from './DepotForm';
+import EmployeeForm from './EmployeeForm';
 import DeleteDialog from './DeleteDialog';
 import type { Bin } from '../types/Bin';
 import type { Truck } from '../types/Truck';
 import type { Depot } from '../types/Depot';
+import type { Employee } from '../types/Employee';
 import ItemsList from './ItemsList';
 
 interface SidebarDataProps {
@@ -21,20 +23,22 @@ interface SidebarDataProps {
   setIsPickingLocation: React.Dispatch<React.SetStateAction<boolean>>;
   selectedLocation: { lat: number; lng: number } | null;
   setSelectedLocation: React.Dispatch<React.SetStateAction<{ lat: number; lng: number } | null>>;
+  role?: 'admin' | 'employee';
+  onRefresh?: () => void;
 }
 
-const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data }: SidebarDataProps) => {
-  
+const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedItemId, setItemIdToStorage, data, role, onRefresh }: SidebarDataProps) => {
+
   if (selectedItem.toLowerCase() === "all") {
     return null;
   }
-  
+
   const [searchValue, setSearchValue] = useState('');
   const [addItemPopupState, setAddItemPopupState] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const [isEdit, setIsEdit] = useState<boolean>(false);
-  const [initItemData, setInitItemData] = useState<Bin | Truck | Depot | null>(null);
+  const [initItemData, setInitItemData] = useState<Bin | Truck | Depot | Employee | null>(null);
 
   useEffect(() => {
     setSearchValue('');
@@ -50,33 +54,55 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
       const loc = ele.location
         ? `${ele.location.latitude ?? ''} ${ele.location.longitude ?? ''}`
         : '';
-      const addr = (ele.location?.address || ele.location?.name || '').toString().toLowerCase();
-      return id.includes(q) || status.includes(q) || loc.includes(q) || addr.includes(q);
+      const addr = (ele.location?.address || ele.location?.name || ele.address || '').toString().toLowerCase();
+      const name = (ele.fullName || '').toString().toLowerCase();
+      const email = (ele.email || '').toString().toLowerCase();
+      return id.includes(q) || status.includes(q) || loc.includes(q) || addr.includes(q) || name.includes(q) || email.includes(q);
     });
   }, [data, searchValue]);
 
-  const FormComponent = selectedItem === "Trucks" ? TruckForm : selectedItem === "Bins" ? BinForm : DepotForm;   { /* TODO !! */ }
+  const FormComponent = selectedItem === "Trucks" ? TruckForm
+    : selectedItem === "Bins" ? BinForm
+      : selectedItem === "Depots" ? DepotForm
+        : EmployeeForm;
+
   return (
     <>
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <DeleteDialog deleteConfirmId={deleteConfirmId} selectedItem={selectedItem} setDeleteConfirmId={setDeleteConfirmId} />
+        <DeleteDialog
+          deleteConfirmId={deleteConfirmId}
+          selectedItem={selectedItem}
+          setDeleteConfirmId={setDeleteConfirmId}
+          onRefresh={onRefresh}
+        />
       )}
 
-      { /* TODO !! */ }
-      <AddItem 
-        visible={addItemPopupState} 
+      { /* TODO !! */}
+      <AddItem
+        visible={addItemPopupState}
         onClose={() => {
           setAddItemPopupState(false);
           // reset edit state
           setIsEdit(false);
           setInitItemData(null);
         }}
-        title={selectedItem?.toLowerCase() === 'trucks' ? 'Add Truck' : selectedItem?.toLowerCase() === 'bins' ? 'Add Bin' : 'Add Depot'}     
+        title={
+          selectedItem?.toLowerCase() === 'trucks' ? 'Add Truck'
+            : selectedItem?.toLowerCase() === 'bins' ? 'Add Bin'
+              : selectedItem?.toLowerCase() === 'depots' ? 'Add Depot'
+                : 'Add Employee'
+        }
       >
-        <FormComponent isEdit={isEdit} setIsEdit={setIsEdit} initItemData={initItemData} setInitItemData={setInitItemData} />
+        <FormComponent
+          isEdit={isEdit}
+          setIsEdit={setIsEdit}
+          initItemData={initItemData as any}
+          setInitItemData={setInitItemData as any}
+          onRefresh={onRefresh}
+        />
       </AddItem>
-      <div 
+      <div
         className={`
           shrink-0 w-max bg-white rounded-xl shadow-lg border p-4 border-gray-100 transition-all duration-300 ease-in-out
           ${visible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 pointer-events-none absolute'}
@@ -89,13 +115,13 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
             onClick={() => onSetSidebarDataVisible?.(false)}
             aria-label="Close Sidebar"
             className="cursor pointer p-1 rounded hover:bg-gray-100 transition-colors"
-            >
+          >
             <X className="w-5 h-5 text-gray-600" />
           </button>
         </div>
 
         {/* Add New Item */}
-        {selectedItem?.toLowerCase() !== 'missions' && (
+        {(selectedItem?.toLowerCase() !== 'missions' && role !== 'employee') && (
           <button
             className="w-full flex items-center gap-2 justify-center cursor-pointer mb-4 py-2.5 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
             onClick={() => setAddItemPopupState(!addItemPopupState)}
@@ -118,18 +144,20 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
         </div>
 
         {/* Items List */}
-        <ItemsList 
-          selectedItem={selectedItem} 
-          selectedItemId={selectedItemId} 
-          setItemIdToStorage={setItemIdToStorage} 
+        <ItemsList
+          selectedItem={selectedItem}
+          selectedItemId={selectedItemId}
+          setItemIdToStorage={setItemIdToStorage}
           filteredData={filteredData}
-          setAddItemPopupState={setAddItemPopupState} 
-          setIsEdit={setIsEdit} 
-          setInitItemData={setInitItemData} 
-          setDeleteConfirmId={setDeleteConfirmId} 
+          setAddItemPopupState={setAddItemPopupState}
+          setIsEdit={setIsEdit}
+          setInitItemData={setInitItemData}
+          setDeleteConfirmId={setDeleteConfirmId}
+          role={role}
+          onRefresh={onRefresh}
         />
       </div>
-    </>      
+    </>
   );
 };
 

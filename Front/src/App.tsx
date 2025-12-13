@@ -1,26 +1,29 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import Sidebar from './components/Sidebar';
-import SidebarData from './components/SidebarData';
-import Map from './components/map/Map';
-import { ChevronRight } from 'lucide-react';
-import useStorage from './hooks/useStorage';
-import useDataFetcher from './hooks/useDataFetcher';
+import AdminPage from './pages/AdminPage';
+import EmployeePage from './pages/EmployeePage';
 import LoginPage from './pages/LoginPage';
 import SignUpPage from './pages/SignUpPage';
 
 function App() {
   const [user, setUser] = useState<any>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Check if user is already logged in (from localStorage)
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      setIsAuthenticated(true);
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        setIsAuthenticated(true);
+      } catch (e) {
+        console.error("Failed to parse user from local storage", e);
+        localStorage.removeItem('user');
+      }
     }
+    setIsLoading(false);
   }, []);
 
   const handleLogin = (loggedInUser: any) => {
@@ -28,51 +31,46 @@ function App() {
     setIsAuthenticated(true);
   };
 
+  if (isLoading) {
+    return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
+  }
+
   return (
     <BrowserRouter>
       <Routes>
         {/* Public routes */}
-        <Route 
-          path="/login" 
+        <Route
+          path="/login"
           element={
-            isAuthenticated ? (
-              user?.role === 'ADMIN' ? (
-                <Navigate to="/admin/dashboard" />
-              ) : (
-                <Navigate to="/employee/missions" />
-              )
-            ) : (
-              <LoginWrapper onLogin={handleLogin} />
-            )
-          } 
+            <LoginWrapper onLogin={handleLogin} />
+          }
         />
-        <Route 
-          path="/signup" 
+        <Route
+          path="/signup"
           element={
-            isAuthenticated ? <Navigate to="/login" /> : <SignUpWrapper />
-          } 
+            <SignUpWrapper />
+          }
         />
-
         {/* Protected routes */}
-        <Route 
-          path="/admin/dashboard" 
+        <Route
+          path="/admin"
           element={
             isAuthenticated && user?.role === 'ADMIN' ? (
-              <MainApp />
+              <AdminPage />
             ) : (
               <Navigate to="/login" />
             )
-          } 
+          }
         />
-        <Route 
-          path="/employee/missions" 
+        <Route
+          path="/employee"
           element={
             isAuthenticated && user?.role === 'EMPLOYEE' ? (
-              <MainApp />
+              <EmployeePage />
             ) : (
               <Navigate to="/login" />
             )
-          } 
+          }
         />
 
         {/* Default redirect */}
@@ -90,9 +88,9 @@ function LoginWrapper({ onLogin }: { onLogin: (user: any) => void }) {
     onLogin(user);
     // Redirect based on role
     if (user.role === 'ADMIN') {
-      navigate('/admin/dashboard');
+      navigate('/admin');
     } else if (user.role === 'EMPLOYEE') {
-      navigate('/employee/missions');
+      navigate('/employee');
     }
   };
 
@@ -101,7 +99,7 @@ function LoginWrapper({ onLogin }: { onLogin: (user: any) => void }) {
   };
 
   return (
-    <LoginPage 
+    <LoginPage
       onLogin={handleLoginSuccess}
       onSwitchToSignUp={handleSwitchToSignUp}
     />
@@ -120,85 +118,6 @@ function SignUpWrapper() {
     <SignUpPage onSwitchToLogin={handleSwitchToLogin} />
   );
 }
-
-// Your main application component (existing logic)
-function MainApp() {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [smallDevice, setSmallDevice] = useState(false);
-  const [isSidebarDataVisible, onSetSidebarDataVisible] = useState(false);
-  const { storageValue, setToStorage } = useStorage('activeLink', "All");
-  const { storageValue: selectedItemId, setToStorage: setItemIdToStorage } = useStorage('selectedItemId', "");
-
-  const [isPickingLocation, setIsPickingLocation] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
-
-  const { data, allLocationMissionRelatedData } = useDataFetcher({ storageValue });
-
-  function sidebarHandler() {
-    if (smallDevice) return;
-    setIsExpanded(!isExpanded);
-  } 
-
-  const width = useMemo(() => {
-    if (smallDevice) return 'w-14';
-    return isExpanded ? 'w-52' : 'w-16';
-  }, [isExpanded, smallDevice]);
-
-  useEffect(() => {
-    const handleResize = () => setSmallDevice(window.innerWidth < 768);
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  return (
-    <Map 
-      selectedItemId={selectedItemId} 
-      selectedItem={storageValue}
-      setItemIdToStorage={setItemIdToStorage} 
-      itemData={data} 
-      allLocationMissionRelatedData={allLocationMissionRelatedData}
-      isPickingLocation={isPickingLocation}
-      selectedLocation={selectedLocation}
-      onLocationSelect={(lat: number, lng: number) => {
-        setSelectedLocation({ lat, lng });
-        setIsPickingLocation(false);
-      }}
-    >
-      <div
-        style={{ height: `calc(100vh - 2rem)` }}
-        className={`bar flex w-fit mb-2 mr-8`}
-      >
-        <Sidebar isExpanded={isExpanded} smallDevice={smallDevice} onExpnad={sidebarHandler} width={width} selectedItem={storageValue} setToStorage={setToStorage} setItemIdToStorage={setItemIdToStorage} />
-
-        {(!isSidebarDataVisible && storageValue && storageValue.toLowerCase() !== "all") && (
-          <button
-            onClick={() => onSetSidebarDataVisible(true)}
-            className="cursor-pointer absolute left-full top-20 h-15 -translate-y-1/2 -translate-x-1 p-1 rounded-md bg-[var(--main-bg)] shadow-lg hover:bg-opacity-90 transition-all"
-            aria-label="Open data sidebar"
-            title="Open details"
-          >
-            <ChevronRight size={18} color="white" />
-          </button>
-        )}
-
-        <SidebarData 
-          visible={isSidebarDataVisible} 
-          onSetSidebarDataVisible={onSetSidebarDataVisible} 
-          selectedItem={storageValue} 
-          selectedItemId={selectedItemId} 
-          setItemIdToStorage={setItemIdToStorage} 
-          data={data}
-          isPickingLocation={isPickingLocation}
-          setIsPickingLocation={setIsPickingLocation}
-          selectedLocation={selectedLocation}
-          setSelectedLocation={setSelectedLocation}
-        />
-      </div>
-    </Map> 
-  );
-}
-
 // TODOs
 // - make api call gloabl (for delete, get ...) (maybe we will delete the apiClient file or we will make it return response only then we will see if we need .data or .ok depending on the method...)
 // - refresh the page after deleton automatically or update the state to remove the deleted item
@@ -208,5 +127,6 @@ function MainApp() {
 // - style the dropdown of select type in add item
 // - fix the states of trucks, bins and depot make them all uppercase or lowercase or capitalize and make sure that there are max 4 states for each
 // - add toolip for sidebar icons (optional nd last task to do)
+
 
 export default App;
