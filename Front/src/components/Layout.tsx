@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
+import Notifications from './Notifications';
 import Sidebar from './Sidebar';
 import SidebarData from './SidebarData';
 import Map from './map/Map';
-import { ChevronRight, LogOut } from 'lucide-react';
+import { ChevronRight, LogOut, Bell } from 'lucide-react';
 import useStorage from '../hooks/useStorage';
 import useDataFetcher from '../hooks/useDataFetcher';
 
@@ -11,6 +12,7 @@ interface LayoutProps {
 }
 
 function Layout({ role }: LayoutProps) {
+    const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
     const [smallDevice, setSmallDevice] = useState(false);
     const [isSidebarDataVisible, onSetSidebarDataVisible] = useState(false);
@@ -30,19 +32,18 @@ function Layout({ role }: LayoutProps) {
 
     const triggerRefresh = () => setRefreshKey(old => old + 1);
 
+    const employeeId = useMemo(() => {
+        const userStr = localStorage.getItem('user');
+        const user = userStr ? JSON.parse(userStr) : null;
+        return user?.employeeId || user?.id || '';
+    }, []);
+
     const data = useMemo(() => {
         if (role === 'employee') {
-            const userStr = localStorage.getItem('user');
-            const user = userStr ? JSON.parse(userStr) : null;
-            // Assuming the backend provides employeeId in the user object or we use the user's ID if mapped.
-            // Based on previous discussions, User model has employeeId.
-            const employeeId = user?.employeeId || user?.id || '';
-
-            // If the item has employeeId (like Mission), filter by it.
             return rawData.filter((item: any) => item.employeeId === employeeId);
         }
         return rawData;
-    }, [rawData, role]);
+    }, [rawData, role, employeeId]);
 
     function sidebarHandler() {
         if (smallDevice) return;
@@ -120,7 +121,24 @@ function Layout({ role }: LayoutProps) {
                     />
                 </div>
             </Map>
-            <div >
+
+            <button
+                className="absolute cursor-pointer z-99999 top-4 right-16 p-2 bg-white rounded-full shadow-lg"
+                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                aria-label="Notifications"
+                title="Notifications"
+            >
+                <Bell size={22} color="#555" />
+            </button>
+
+            <Notifications
+                employeeId={employeeId}
+                isAdmin={role === 'admin'}
+                isOpen={isNotificationsOpen}
+                onClose={() => setIsNotificationsOpen(false)}
+            />
+
+            <div>
                 <button
                     className="absolute cursor-pointer z-99999 top-4 right-3 p-2 bg-white rounded-full shadow-lg"
                     onClick={() => {

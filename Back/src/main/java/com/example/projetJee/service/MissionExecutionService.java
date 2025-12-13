@@ -137,7 +137,12 @@ public class MissionExecutionService {
 
         // Update mission with the new route
         mission.setRouteJson(routeJson);
-
+        Employee employee = employeeRepository
+                .findById(mission.getEmployeeId())
+                .orElse(null);
+        if (employee != null) {
+            notificationService.notifyMissionStarted(mission, employee);
+        }
         // Send mission to ROS robot
         sendMissionToRobot(mission);
 
