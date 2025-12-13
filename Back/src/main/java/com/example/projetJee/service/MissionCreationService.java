@@ -3,6 +3,7 @@ package com.example.projetJee.service;
 
 import com.example.projetJee.model.*;
 import com.example.projetJee.repository.DepotRepository;
+import com.example.projetJee.repository.EmployeeRepository;
 import com.example.projetJee.repository.MissionRepository;
 import com.example.projetJee.repository.TruckRepository;
 import org.springframework.stereotype.Service;
@@ -22,17 +23,22 @@ public class MissionCreationService {
     private final TruckRepository truckRepository;
     private final DepotRepository depotRepository;
     private final MissionExecutionService missionExecutionService;
+    private final NotificationService notificationService;
+    private final EmployeeRepository employeeRepository;
+
 
 
     public MissionCreationService(
             MissionRepository missionRepository,
             TruckRepository truckRepository,
             DepotRepository depotRepository,
-            MissionExecutionService missionExecutionService) {
+            MissionExecutionService missionExecutionService, NotificationService notificationService, EmployeeRepository employeeRepository) {
         this.missionRepository = missionRepository;
         this.truckRepository = truckRepository;
         this.depotRepository = depotRepository;
         this.missionExecutionService = missionExecutionService;
+        this.notificationService = notificationService;
+        this.employeeRepository = employeeRepository;
     }
 
 
@@ -71,6 +77,17 @@ public class MissionCreationService {
 
 
         Mission savedMission = missionRepository.save(mission);
+
+        // ✅ Notify employee
+        if (savedMission.getEmployeeId() != null) {
+            Employee employee = employeeRepository
+                    .findById(savedMission.getEmployeeId())
+                    .orElse(null);
+
+            if (employee != null) {
+                notificationService.notifyMissionCreated(savedMission, employee);
+            }
+        }
 
 
         ensureDepotReturnIsLast(nearestTruck.getId());
