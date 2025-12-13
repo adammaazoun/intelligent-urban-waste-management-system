@@ -62,6 +62,21 @@ function Layout({ role }: LayoutProps) {
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
+    // 🔥 Listen for mission updates via notifications and refresh data
+    useEffect(() => {
+        // Create a custom event listener for mission updates
+        const handleMissionUpdate = () => {
+            console.log("🔄 Mission updated, refreshing data...");
+            triggerRefresh();
+        };
+
+        window.addEventListener('mission-updated', handleMissionUpdate);
+
+        return () => {
+            window.removeEventListener('mission-updated', handleMissionUpdate);
+        };
+    }, []);
+
     return (
         <>
             <Map
@@ -70,8 +85,6 @@ function Layout({ role }: LayoutProps) {
                 setItemIdToStorage={setItemIdToStorage}
                 itemData={data}
                 allLocationMissionRelatedData={allLocationMissionRelatedData}
-                loading={loading}
-                error={error}
                 isPickingLocation={isPickingLocation}
                 selectedLocation={selectedLocation}
                 onLocationSelect={(lat: number, lng: number) => {
