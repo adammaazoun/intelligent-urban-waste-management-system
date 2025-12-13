@@ -20,10 +20,7 @@ public class SequenceGeneratorService {
         this.mongoOperations = mongoOperations;
     }
 
-    /**
-     * Generate sequence with prefix based on entity type
-     * Examples: B001, T001, M001, D001, etc.
-     */
+
     public String generateSequence(String seqName) {
         Sequence counter = mongoOperations.findAndModify(
                 query(where("_id").is(seqName)),
