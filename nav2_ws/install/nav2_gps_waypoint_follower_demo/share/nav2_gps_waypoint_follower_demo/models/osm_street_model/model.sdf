@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="osm_street_model">
+    <static>true</static>
+    <link name="link">
+      
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>file:///home/adam/nav2_ws/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/models/osm_street_model/meshes/ons.obj</uri>
+          </mesh>
+        </geometry>
+      </visual>
+
+      
+      
+    </link>
+    <pose>0 0 0 0 0 0</pose> 
+  </model>
+</sdf>

@@ -1,0 +1,47 @@
+[0.882s] Invoking command in '/home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo': CONDA_PROMPT_MODIFIER=(base) PYTHONPATH=/home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/build --no-deps symlink_data
+[1.199s] running develop
+[1.373s] running egg_info
+[1.373s] creating nav2_gps_waypoint_follower_demo.egg-info
+[1.390s] writing nav2_gps_waypoint_follower_demo.egg-info/PKG-INFO
+[1.390s] writing dependency_links to nav2_gps_waypoint_follower_demo.egg-info/dependency_links.txt
+[1.390s] writing entry points to nav2_gps_waypoint_follower_demo.egg-info/entry_points.txt
+[1.391s] writing requirements to nav2_gps_waypoint_follower_demo.egg-info/requires.txt
+[1.391s] writing top-level names to nav2_gps_waypoint_follower_demo.egg-info/top_level.txt
+[1.391s] writing manifest file 'nav2_gps_waypoint_follower_demo.egg-info/SOURCES.txt'
+[1.427s] reading manifest file 'nav2_gps_waypoint_follower_demo.egg-info/SOURCES.txt'
+[1.427s] writing manifest file 'nav2_gps_waypoint_follower_demo.egg-info/SOURCES.txt'
+[1.446s] running build_ext
+[1.446s] Creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/lib/python3.12/site-packages/nav2-gps-waypoint-follower-demo.egg-link (link to .)
+[1.446s] Installing gps_waypoint_logger script to /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/lib/nav2_gps_waypoint_follower_demo
+[1.446s] Installing interactive_waypoint_follower script to /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/lib/nav2_gps_waypoint_follower_demo
+[1.446s] Installing logged_waypoint_follower script to /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/lib/nav2_gps_waypoint_follower_demo
+[1.446s] 
+[1.447s] Installed /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo
+[1.447s] running symlink_data
+[1.447s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/ament_index
+[1.447s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/ament_index/resource_index
+[1.447s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/ament_index/resource_index/packages
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/resource/nav2_gps_waypoint_follower_demo -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/ament_index/resource_index/packages
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/package.xml -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo
+[1.447s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/launch
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/launch/dual_ekf_navsat.launch.py -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/launch
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/launch/mapviz.launch.py -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/launch
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/launch/gazebo_gps_world.launch.py -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/launch
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/launch/gps_waypoint_follower.launch.py -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/launch
+[1.447s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/config/turtlebot3_waffle_gps_bridge.yaml -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/config/gps_wpf_demo.mvc -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/config/nav2_no_map_params.yaml -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.447s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/config/dual_ekf_navsat_params.yaml -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/config/turtlebot3_waffle_gps_bridge.yaml.backup -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/config/demo_waypoints.yaml -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/config
+[1.448s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/urdf
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/urdf/turtlebot3_waffle_gps.urdf -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/urdf
+[1.448s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/worlds
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/worlds/sonoma_raceway.world.working_backup -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/worlds
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/worlds/sonoma_raceway.world -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/worlds
+[1.448s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/models
+[1.448s] creating /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/models/turtlebot_waffle_gps
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/models/turtlebot_waffle_gps/model.config -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/models/turtlebot_waffle_gps
+[1.448s] symbolically linking /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/models/turtlebot_waffle_gps/model.sdf -> /home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/share/nav2_gps_waypoint_follower_demo/models/turtlebot_waffle_gps
+[1.487s] Invoked command in '/home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo' returned '0': CONDA_PROMPT_MODIFIER=(base) PYTHONPATH=/home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/adam/nav2_ws/src/install/nav2_gps_waypoint_follower_demo/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/adam/nav2_ws/src/build/nav2_gps_waypoint_follower_demo/build --no-deps symlink_data
