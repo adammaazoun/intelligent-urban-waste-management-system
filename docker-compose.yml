@@ -1,0 +1,24 @@
+services:
+  
+  backend:
+    build: ./Back
+    container_name: spring-backend
+    ports:
+      - "9090:9090"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://host.docker.internal:27017/smartwaste
+      ROS_API_URL: http://host.docker.internal:8000
+
+  frontend:
+    build: ./Front
+    container_name: react-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://localhost:9090/api
+
+
+volumes:
+  mongo-data:

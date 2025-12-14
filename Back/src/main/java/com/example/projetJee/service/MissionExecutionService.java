@@ -21,7 +21,7 @@ import java.util.*;
 @Service
 public class MissionExecutionService {
 
-    @Value("${fastapi.url:http://localhost:8000/mission}")
+    @Value("${fastapi.base-url}")
     private String fastApiUrl;
 
     private final OSRMService osrmService;
