@@ -1,5 +1,5 @@
 import TruckCard from '../TruckCard';
-import BinCard from '../BinCard'; 
+import BinCard from '../BinCard';
 import DepotCard from '../DepotCard';
 import { Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -110,38 +110,57 @@ const MapGrid = ({ data, selectedItemId, setItemIdToStorage }) => {
     return (
         <>
             {
-            data.map((item, index) => {
-                const icon = getIcon(item.id.slice(0, 1));
+                data.map((item, index) => {
+                    if (!item.location || item.location.latitude === undefined || item.location.longitude === undefined) return null;
 
-                if (!item.location || item.location.latitude === undefined || item.location.longitude === undefined) return null;
+                    const latitude = item.location.latitude;
+                    const longitude = item.location.longitude;
 
-                const latitude = item.location.latitude; 
-                const longitude = item.location.longitude;
+                    if (latitude === undefined || longitude === undefined) return null;
 
-                if (latitude === undefined || longitude === undefined) return null;
-                return (
-                    <Marker
-                        key={`${item.id}-${index}`}
-                        position={[latitude, longitude]}
-                        icon={icon}
-                        ref={(marker) => {
-                            if (marker) markerRefs.current[item.id] = marker;
-                        }}
-                        eventHandlers={{
-                            click: () => {
-                                setItemIdToStorage("selectedItemId", item.id);
-                            }
-                        }}
-                    >
-                        <Popup
-                            closeButton={false}
-                            offset={[0, -22]}
+                    // Determine icon based on item type
+                    let icon;
+                    const itemType = item.id?.slice(0, 1);
+
+                    switch (itemType) {
+                        case 'T':
+                            icon = truckIcon;
+                            break;
+                        case 'B':
+                            icon = trashIcon;
+                            break;
+                        case 'D':
+                            icon = depotIcon;
+                            break;
+                        default:
+                            return null;
+                    }
+
+                    if (!icon) return null;
+
+                    return (
+                        <Marker
+                            key={`${item.id}-${index}`}
+                            position={[latitude, longitude]}
+                            icon={icon}
+                            ref={(marker) => {
+                                if (marker) markerRefs.current[item.id] = marker;
+                            }}
+                            eventHandlers={{
+                                click: () => {
+                                    setItemIdToStorage("selectedItemId", item.id);
+                                }
+                            }}
                         >
-                            {ItemCard(item)}
-                        </Popup>
-                    </Marker>
-                )
-            })
+                            <Popup
+                                closeButton={false}
+                                offset={[0, -22]}
+                            >
+                                {ItemCard(item)}
+                            </Popup>
+                        </Marker>
+                    )
+                })
             }
         </>
     )

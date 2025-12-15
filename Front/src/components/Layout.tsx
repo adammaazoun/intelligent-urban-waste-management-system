@@ -135,21 +135,24 @@ function Layout({ role }: LayoutProps) {
                 </div>
             </Map>
 
-            <button
-                className="absolute cursor-pointer z-99999 top-4 right-16 p-2 bg-white rounded-full shadow-lg"
-                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                aria-label="Notifications"
-                title="Notifications"
-            >
-                <Bell size={22} color="#555" />
-            </button>
+            {role === 'employee' && (
+                <button
+                    className="absolute cursor-pointer z-99999 top-4 right-16 p-2 bg-white rounded-full shadow-lg"
+                    onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                    aria-label="Notifications"
+                    title="Notifications"
+                >
+                    <Bell size={22} color="#555" />
+                </button>
+            )}
 
-            <Notifications
-                employeeId={employeeId}
-                isAdmin={role === 'admin'}
-                isOpen={isNotificationsOpen}
-                onClose={() => setIsNotificationsOpen(false)}
-            />
+            {role === 'employee' && employeeId && (
+                <Notifications
+                    employeeId={employeeId}
+                    isOpen={isNotificationsOpen}
+                    onClose={() => setIsNotificationsOpen(false)}
+                />
+            )}
 
             <div>
                 <button
