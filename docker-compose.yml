@@ -6,8 +6,8 @@ services:
     ports:
       - "9090:9090"
     environment:
-      SPRING_DATA_MONGODB_URI: mongodb://host.docker.internal:27017/smartwaste
-      ROS_API_URL: http://host.docker.internal:8000
+      SPRING_DATA_MONGODB_URI: mongodb://172.17.0.1:27017/smartwaste
+      ROS_API_URL: http://172.17.0.1:8000
 
   frontend:
     build: ./Front

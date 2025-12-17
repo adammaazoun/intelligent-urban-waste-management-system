@@ -41,10 +41,10 @@ public class BinService {
         }
         if (newData.getFillLevel() != null) {
             bin.setFillLevel(newData.getFillLevel());
+            repo.save(bin);
             if (newData.getFillLevel() >= 90) {
-                bin.setFillLevel(newData.getFillLevel());
+                missionServicecreation.createMissionForBin(bin);
             }
-            missionServicecreation.createMissionForBin(bin);
 
         }
 

@@ -65,7 +65,7 @@ const DepotForm = ({ isEdit, setIsEdit, initItemData, setInitItemData, onRefresh
     submit(depotData, () => {
       setName('');
       setCapacity(0);
-      setStatus('Available');
+      setStatus('Available');z
       setSelectedLat(undefined);
       setSelectedLng(undefined);
     });

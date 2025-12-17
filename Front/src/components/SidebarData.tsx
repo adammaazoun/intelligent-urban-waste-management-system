@@ -92,7 +92,7 @@ const SidebarData = ({ visible, onSetSidebarDataVisible, selectedItem, selectedI
             : selectedItem?.toLowerCase() === 'bins' ? 'Add Bin'
               : selectedItem?.toLowerCase() === 'depots' ? 'Add Depot'
                 : 'Add Employee'
-        }
+        }z
       >
         <FormComponent
           isEdit={isEdit}
