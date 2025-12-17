@@ -215,7 +215,13 @@ public class MissionCreationService {
 
         System.out.println("Created depot return mission for truck: " + truckId + " at " + depotReturnDate);
 
+        Employee employee = employeeRepository
+                .findById(depotMission.getEmployeeId())
+                .orElse(null);
 
+        if (employee != null) {
+            notificationService.notifyMissionCreated(depotMission, employee);
+        }
         missionRepository.save(depotMission);
     }
 
