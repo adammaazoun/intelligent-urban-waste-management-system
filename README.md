@@ -268,4 +268,4 @@ The system has been validated using Gazebo simulation:
 
 This project was developed as part of an academic coursework at the Higher Institute of Computer Science and Multimedia of Sfax.
 
-For more detailed information, please refer to the full project report.
+For more detailed information, please refer to the full project report.# intelligent-urban-waste-management-system
